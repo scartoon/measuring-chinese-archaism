@@ -1,0 +1,107 @@
+# Pilot plan: Tang 古文 versus parallel prose
+
+Status: **planned, not started** (29 November 2026). This turns section 5 of the [scoping report](scoping-report.md) into a checklist. Where this file goes beyond the report it says so ("proposed here"). The pass and fail criteria below are fixed now, before any scoring, and should not be edited after step 4 has been run except to record results.
+
+## The question
+
+Do 韓愈 and 柳宗元 read measurably older than their parallel-prose (駢文) contemporaries writing in the same genres, once quotation is removed? And can a model tell, blind, which of two passages is doing the impression, and show what gave it away?
+
+The movement's own programme makes a sharp prediction. In 《答李翊書》 韓愈 says he read nothing but 「三代兩漢之書」 yet insists on 「惟陳言之務去」. Read as a hypothesis (our inference, not the letter's claim), that predicts language that sounds Han while quoting Han rarely: an archaism gap that survives quotation masking almost intact. The wording of the letter is quoted from memory and must be checked against a named edition before citing.
+
+## Ground rules
+
+1. **Own-trained models only for the main claims.** Era models are character 5-gram KenLM models trained here. Any pretrained LLM (DPLM, the Lüshi-1840 model, general LLMs) has very probably seen these texts and the scholarly verdicts on them. If one is used at all, its results are labelled **contaminated**, reported separately, and never used as evidence for the main claims.
+2. **Every test passage is held out of training.** That covers all blind-test passages, the step 3 targets when they are scored, and all 尚書 text (New and Old Text chapters alike).
+3. **Leak check, mechanical.** Before scoring, confirm that no 8-character string of any test passage occurs in the era-model training data, apart from masked quotations. Any hit blocks the run until it is explained.
+4. **Equal training size.** Every era model gets the same number of characters (roughly 1.5 to 2 million, set by the smallest era). Large eras are subsampled, repeated over several random subsamples.
+5. **Same preprocessing everywhere.** Characters are normalised to one standard, known taboo substitutions masked, and the edition of every text recorded (see [data-sources.md](data-sources.md)).
+6. **Quotation masking in training and test.** Mask verbatim reuse against all earlier texts at k = 12, 8 and 6 (k = 8 is the default), plus a pass for explicit quotation formulas (「…曰」, 「…云」). Masked spans are dropped from scoring, not deleted, so neighbours keep their context.
+7. **Leave-author-out and leave-movement-out.** No author is scored by a model that saw their own works. The Mid-Tang contemporary model excludes the 古文 movement, using a member list fixed in advance from literary history (precursors 獨孤及 and 梁肅 included).
+8. **Linguistically disputed texts never train.** 列子, the Old Text 尚書, 孔叢子, 關尹子 and similar are test cases only.
+
+## Steps
+
+### 1. Era models (weekend 1)
+
+Candidate eras and anchor texts, from the report:
+
+| Era | Anchor texts |
+|---|---|
+| Warring States | 論語, 孟子, 莊子 inner chapters, 荀子, 韓非子, 左傳 |
+| Western Han | 史記, 新書, 鹽鐵論, 淮南子 |
+| Eastern Han to Jin | 論衡, 潛夫論, 三國志 |
+| Southern and Northern Dynasties | 世說新語, 顏氏家訓, 洛陽伽藍記 |
+| Mid-Tang contemporaries | Tang writers outside the movement, plus Tang biji |
+
+Hold out one text per era for step 2. Representative years for each era are needed for the weighted date; they are not fixed in the report and should be chosen and recorded before scoring (proposed here).
+
+### 2. Sanity check
+
+Score the held-out texts. Pass if each gets the right era or a neighbour, and the Spearman rank correlation between linguistic and actual dates across them is at least 0.8. Nothing else runs until this passes.
+
+### 3. Target set (weekend 2)
+
+From Kanripo's Tang 別集:
+
+- **古文 writers:** 韓愈, 柳宗元; precursors 獨孤及, 梁肅.
+- **Parallel-prose contemporaries:** 陸贄, 權德輿; 李商隱's 駢文 as a later parallel-prose control.
+- **Plain-style, non-movement:** 白居易, 元稹.
+- **Vernacular-leaning control:** two or three Tang biji.
+
+Split collections into pieces, tag genre by title suffix, and keep the genres all groups share: 書, 序, 記, 碑誌, 表狀. Prefer 四部叢刊 or other pre-Qing witnesses over 四庫 where Kanripo has both, and record which was used.
+
+### 4. Score
+
+Cut each piece into 300-character chunks. Score every chunk under every era model, in three channels (full; function-word only, about 100 虛詞 kept and everything else a placeholder; content only), at k = 12, 8 and 6. Compute each chunk's linguistic date and the piece's median and spread.
+
+### 5. Compare
+
+Headline statistic: the **relative gap**, a piece's linguistic date minus the median linguistic date of parallel-prose contemporaries in the same genre. Uncertainty by bootstrap over pieces (1,000 resamples, middle 95%). Also report the within-author contrast: 韓愈's 書 and 序 against his own 表狀.
+
+### 6. Validation, the boss case (weekend 3, optional)
+
+Train era models without any 尚書 text. Score the 28 New Text chapters against the 25 Old Text (古文) chapters. 閻若璩's case was that the Old Text chapters were stitched together from quotations of the classics preserved in other books. So the prediction is two-sided: unmasked, the forgery should look old; masked, the connecting prose that remains should date far later than Western Zhou, plausibly to the Wei–Jin era of its appearance in the early 4th century. The same attribution lists as the blind test (below) should show which constructions in the connecting prose give it away. It fooled readers for some thirteen centuries; the question is whether it fools the model once quotations are masked. 郭爱涛's 2013 PhD on 虛詞 in the 《尚書孔傳》 may supply features to check.
+
+## The blind pairwise test (Dar's round)
+
+**Setup.** Someone other than the person running the models chooses 20 to 30 pairs. Each pair is the same genre, within about 30 years, at least 300 characters after masking, one side from a 古文 writer and the other from a parallel-prose or plain-style contemporary. Quotations are masked before the scorer sees anything.
+
+**Hashed answer key.** The chooser writes the key to a file and publishes only its SHA-256 hash before scoring, for example `sha256sum answer_key.txt`, with the hash committed to this repository (proposed here: in `pilot/answer_key.sha256`). After scoring, the key itself is committed and anyone can check it matches.
+
+**Decision rule, fixed in advance.** For each passage, compute the average per-character surprisal under the Mid-Tang model minus that under the Han model. The passage with the larger number is called the archaizer. No other judgement is allowed.
+
+**Pass bar.** With 20 pairs, **15 or more correct** (chance probability about 2%; 14 would be about 6%). With 30 pairs, 20 or more (about 4.9%). Optional extra: a human reader who knows Classical Chinese but not the key makes the same calls, so the model is compared with a reader as well as with chance.
+
+**Attribution: what gave it away.** For each character, compute its surprisal under the Mid-Tang model minus its surprisal under the Han model. Show the top ten characters and short n-grams per passage, highlighted in the text. Then sum the scores by channel: how much of the passage's lean toward Han comes from **function-word** positions and how much from **content** words. Giveaways that are mostly 虛詞 and constructions (者…也 judgements, sentence-final 矣 and 焉, absence of 便 or disposal 將) mean the model is reading grammar; mostly rare classical words mean vocabulary. An n-gram model judges a character partly by its neighbours, so attributions belong to short spans, not isolated characters.
+
+**Misses are data.** A non-archaizer called archaic shows what the model mistakes for archaism (probably allusion-heavy parallel prose). An archaizer it misses fooled the machine.
+
+## Famous versus obscure (Dar's memorization control)
+
+A model that scores well on famous passages may only be recognising them ("it recognised the mugshot"). At least half the blind pairs use obscure passages, with titles, authors and internal names stripped: minor Tang 別集 in Kanripo that are rarely anthologised, or pieces outside 《古文觀止》 and 《唐宋八大家文鈔》. Report hit rates separately for famous and obscure pairs. **If the model clears the bar on famous pairs but drops to chance on obscure ones, the pilot has failed, whatever the overall score.**
+
+## External checks
+
+These come from the literature search and give outside evidence to compare the model's attributions against. None is computational.
+
+- **柳士镇 2026** (《长江学术》 2026(1)): 韓愈's choice questions follow Qin–Han usage; of the post-Han disjunctive connectives he uses only 為, never colloquial 為是, 為當 or 為復. The pilot's attribution lists and function-word channel should be consistent with this; a quick count of these connectives in the target set is a cheap check (proposed here).
+- **张钊 2026** (《北京师范大学学报》): hand-counted rate of 隔句對 for nine early Tang 復古 writers, an outside check on the 古文-versus-parallel-prose contrast. Parallelism should also be measured separately as a formal feature, so a 駢文/古文 difference is not misread as a date difference.
+- **谢序华 2011, 2013**: hand comparison of Tang–Song 古文 syntax with the 左傳 (subject expression, pronouns); mine for features to check.
+
+## What counts as encouraging (fixed in advance)
+
+The pilot is encouraging if all five hold:
+
+1. The sanity check passes (step 2).
+2. 韓愈 and 柳宗元 read older than parallel-prose contemporaries within genre, with a 95% interval excluding zero and a margin of at least one era step (roughly two to three centuries).
+3. The gap shrinks by less than half when masking goes from k = 12 to k = 6.
+4. The within-author contrast agrees: 韓愈's 書 and 序 read older than his 表狀.
+5. The blind test clears its bar (15 of 20, or 20 of 30), with attribution lists a reader can check, **and** the obscure pairs do not drop to chance.
+
+Either outcome of the function-word channel counts as a finding: a gap there means imitation reached grammar; a gap only in the content channel means it was lexical.
+
+The pilot is discouraging, and the design should be rethought before scaling to Song and Ming, if parallel-prose writers read as old as the 古文 writers (the model is measuring register, not period imitation), or if the gap vanishes under masking (archaism was quotation).
+
+## Outputs
+
+Proposed here, to keep results reproducible: scripts under `src/`, a fixed configuration file recording eras, representative years, character budget, k values and the movement member list, and result tables under `results/` (derived data, possibly CC BY 4.0 later). Texts themselves stay in the git-ignored `data/`.

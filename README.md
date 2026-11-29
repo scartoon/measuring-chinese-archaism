@@ -2,7 +2,17 @@
 
 How deliberately, and how successfully, did Chinese writers imitate older language across two thousand years of Classical Chinese? This project tries to put a number on it.
 
-> **Status: early scoping.** There is no code or data here yet. The method, the corpora and the prior literature are still being assessed, and everything below is a plan, not a result.
+> **Status (29 November 2026): scoping done, pilot planned, no code or data yet.** The literature search found no prior work measuring archaism this way, so the project looks open. Next step is the Tang pilot below. Nothing here is a result yet.
+
+## Documents
+
+| File | What it holds |
+| --- | --- |
+| [docs/scoping-report.md](docs/scoping-report.md) | The full scoping report: novelty check, the method explained from first principles, data assessment, risk handling, pilot |
+| [docs/pilot-plan.md](docs/pilot-plan.md) | The pilot as a checklist, with pass/fail criteria fixed in advance |
+| [docs/related-work.md](docs/related-work.md) | Bibliography with citations and verification status |
+| [docs/data-sources.md](docs/data-sources.md) | Data sources, licences, editions, dating and counting rules, retrieval log |
+| [docs/open-items.md](docs/open-items.md) | Outreach log, things still to check, decisions pending |
 
 ## The idea
 
@@ -31,28 +41,52 @@ The project's central measurement is the gap between a text's **linguistic date*
 - **Open test case:** the 列子, for which 楊伯峻 made a linguistic argument for a date well after its traditional attribution.
 - Other contested texts may be added as the scoping progresses.
 
-## Candidate data
+## Data
 
-| Source | Notes |
-| --- | --- |
-| [Kanseki Repository](https://www.kanripo.org/) (Kanripo) | Large open collection of premodern Chinese texts |
-| [Chinese Text Project](https://ctext.org/) (ctext.org) | Large curated collection; terms restrict redistribution |
-| 殆知閣 corpus | Large open-access dump of classical texts |
-| [China Biographical Database](https://projects.iq.harvard.edu/cbdb) (CBDB) | Author life dates, for dating texts by author |
+| Source | Role | Notes |
+| --- | --- | --- |
+| [Kanseki Repository](https://github.com/kanripo) (Kanripo) | Backbone | 10,148 catalogue entries with author, dynasty and edition; CC BY-SA 4.0 for Kanripo's own content. Its `#+DATE` headers are digitisation dates, not composition dates |
+| [China Biographical Database](https://cbdb.hsites.harvard.edu/) (CBDB) | Author dates | 649,533 persons; academic release CC BY-NC-SA 4.0 |
+| [Chinese Text Project](https://ctext.org/) (ctext.org) | Reference only | Scraping forbidden, and the site deliberately serves corrupted data to scrapers. Paid API only |
+| 殆知閣 corpus | Cross-check only | No licence, no author or date metadata |
 
-Size, licence and metadata quality for each source are still being assessed. Dating metadata in open collections is known to be patchy, so each text's date and its basis will be recorded explicitly.
+Details, edition rules and dating tiers are in [docs/data-sources.md](docs/data-sources.md).
 
-## Known methodological risks
+## Known methodological risks and how they are handled
 
-- **Unreliable dating metadata.** Open corpora often carry missing or wrong dynasty labels, so the dated corpus has to be built and checked deliberately.
-- **Quotation.** Archaizing writers quote old texts directly. Unless quotations are detected and removed, the method would just measure how much a writer quotes.
-- **Genre.** Genre confounds era, so comparisons should be made within a genre.
-- **Circularity.** Era models trained on the very archaizing texts under study would be circular. Vernacular-leaning genres (筆記, Buddhist texts, legal and administrative documents) may help anchor what each era's language actually was.
-- **Vocabulary vs. grammar.** Models track vocabulary more than grammar, and vocabulary is easier to imitate. Grammatical and function-word (虛詞) features should be measured separately.
+- **Quotation.** Archaizing writers quote old texts directly. Verbatim reuse of earlier texts is masked (character n-grams at k = 12, 8 and 6, plus explicit 「…曰」 formulas), and every result is reported at all three thresholds. If the gap disappears as masking tightens, archaism was quotation.
+- **Circularity.** Leave-author-out and leave-movement-out era models, and a headline statistic that is *relative*: a text's linguistic date minus the median of its same-genre contemporaries.
+- **Unreliable dating metadata.** Texts are ranked into tiers; era models train only on single-author collections with CBDB life dates and on excavated texts.
+- **Genre.** Comparisons are within genre (tagged by title suffix) and, where possible, within author.
+- **Vocabulary vs. grammar.** Separate function-word (虛詞) and content-word channels.
+- **Editions and unequal data.** Characters are normalised, editions recorded, and every era model is trained on the same number of characters.
 
-## Related work
+Full discussion in section 4 of the [scoping report](docs/scoping-report.md).
 
-This project builds on existing work in computational stylometry and diachronic Chinese linguistics, including quantitative studies of Tang–Song 古文, research on vernacularization and on dating Literary Chinese texts, and a close Greek precedent measuring imitation of earlier Greek (Atticism) computationally. A proper literature review, covering Chinese-language scholarship as well as English, is in progress, and no claim of novelty is made until it is done.
+## The pilot
+
+韓愈 and 柳宗元 against parallel-prose (駢文) contemporaries such as 陸贄 and 權德輿, within shared genres, scored by equal-sized character 5-gram era models (Warring States to Mid-Tang). Built in:
+
+- a sanity check on held-out texts before anything else;
+- a **blind pairwise test**: 20 to 30 pairs chosen by someone else, answer key committed as a hash beforehand, pass at 15 of 20; per-character surprisal shows what gave each call away, split into function and content words;
+- a **famous-vs-obscure control**: if obscure passages drop to chance, the pilot fails;
+- every test passage held out of training, with an 8-character leak check; our own models only, any pretrained LLM result flagged as contaminated;
+- the Old Text 尚書 as the boss case: it should look old unmasked and late once quotations are masked;
+- outside checks from the literature, such as 柳士鎮 2026 on 韓愈's choice questions.
+
+See [docs/pilot-plan.md](docs/pilot-plan.md).
+
+## Related work and novelty
+
+A literature search in English, Chinese and Japanese (including CNKI and Wanfang) found the ingredients but not the project. The closest work:
+
+- **BNU 典雅度 index** (Yang, Mo, Hu): ratio of perplexities under ancient- and modern-Chinese GPT-2 models, tracked across 《申報》 1872–1949. Same machinery, but two eras and the classical-to-vernacular switch.
+- **Storey & Mimno 2020** (*Journal of Cultural Analytics*): Greek authors centuries apart who write alike. Author similarity, not dating.
+- **Schalmey** (Trier): dating Literary Chinese by the first attestation of its words, aimed at forgeries. The main risk to novelty; worth asking directly.
+- **谢序华《唐宋仿古文言句法》** (2011) and related papers: hand comparison of Tang–Song 古文 syntax with the 左傳. The qualitative hypothesis this project would quantify.
+- **Zuoyu Tian's 2025 Indiana dissertation** on computational language change in ancient Chinese: not yet read; requested.
+
+No one found treats the gap between linguistic and actual date as a measure of archaism across revival movements. Full bibliography in [docs/related-work.md](docs/related-work.md).
 
 ## Reproducibility and data policy
 
