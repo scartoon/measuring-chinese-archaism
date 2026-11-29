@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project: corpus texts are never committed (source licenses vary; some,
+# such as ctext.org, restrict redistribution). Fetch them with the download
+# scripts and record sources/editions in the manifest instead.
+data/
