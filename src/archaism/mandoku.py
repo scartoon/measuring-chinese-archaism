@@ -187,6 +187,8 @@ def classify_lines(lines: list[Line], org_only: bool) -> list[tuple[str, str]]:
 def juan_files(text_dir: Path) -> list[tuple[int, Path]]:
     out = []
     for f in sorted(text_dir.glob("*.txt")):
+        if f.name.startswith(".") or not f.is_file():   # editor lock files in some repos
+            continue
         m = FILE_RE.search(f.name)
         if m:
             out.append((int(m.group(1)), f))

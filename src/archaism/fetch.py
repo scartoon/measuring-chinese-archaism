@@ -33,9 +33,11 @@ SKIP_BRANCHES = {"_data"}
 MANIFEST_FIELDS = ["kr_id", "branch", "commit", "base_edition", "branches_available",
                    "retrieved_utc", "n_files", "han_chars", "note"]
 
-# A branch with fewer Han characters than this is treated as a stub (some
-# SBCK branches hold only a placeholder) and the next preferred branch is used.
-MIN_HAN_CHARS = 2000
+# A branch is a stub (some SBCK branches hold only a placeholder) if it has
+# fewer Han characters than this, or if over a quarter of its juan files are
+# (nearly) empty; the next preferred branch is then tried. If every branch
+# looks like a stub (a genuinely short text), the most preferred one is kept.
+MIN_HAN_CHARS = 50
 HAN_RE = re.compile(r"[\u3400-\u9fff\U00020000-\U000323af]")
 
 
@@ -90,7 +92,7 @@ def _base_edition(dest: Path) -> str:
     """Witness actually transcribed, from page-break tags (the BASEEDITION
     header is sometimes wrong: KR4c0076's WYG branch says SBCK)."""
     header = ""
-    for f in sorted(dest.glob("*.txt"))[:4]:
+    for f in [f for f in sorted(dest.glob("*.txt")) if not f.name.startswith(".")][:4]:
         head = f.read_text(encoding="utf-8", errors="replace")[:4000]
         m = PB_RE.search(head)
         if m:
@@ -120,7 +122,7 @@ def _fetch_commit(kr_id: str, commit: str, raw_dir: Path, keep_git: bool) -> Pat
 def _han_chars(d: Path) -> tuple[int, float]:
     """Total Han characters, and the share of juan files that are (nearly) empty."""
     counts = [len(HAN_RE.findall(f.read_text(encoding="utf-8", errors="replace")))
-              for f in sorted(d.glob("*.txt"))]
+              for f in sorted(d.glob("*.txt")) if not f.name.startswith(".") and f.is_file()]
     body = counts[1:] if len(counts) > 1 else counts
     empty = sum(1 for c in body if c < 50) / max(1, len(body))
     return sum(counts), empty
@@ -147,20 +149,29 @@ def fetch_one(kr_id: str, raw_dir: Path, preference: list[str] | None = None,
         tries = [(b, branches[b]) for b in ordered]
         available = " ".join(sorted(branches))
     tmp = None
+    chosen = None
     for i, (branch, commit) in enumerate(tries):
         tmp = _fetch_commit(kr_id, commit, raw_dir, keep_git)
         n, empty = _han_chars(tmp)
-        if (n >= MIN_HAN_CHARS and empty <= 0.25) or pinned or i == len(tries) - 1:
+        if (n >= MIN_HAN_CHARS and empty <= 0.25) or pinned:
+            chosen = (branch, commit)
             break
-        notes.append(f"{branch} incomplete ({n} chars, {empty:.0%} of juan files empty), fell back")
+        notes.append(f"{branch} incomplete ({n} chars, {empty:.0%} of juan files empty)")
         shutil.rmtree(tmp, ignore_errors=True)
+    if chosen is None:          # every witness looks thin: keep the most preferred
+        branch, commit = tries[0]
+        tmp = _fetch_commit(kr_id, commit, raw_dir, keep_git)
+        n, empty = _han_chars(tmp)
+        notes = ["all witnesses thin; kept the most preferred"]
+    elif notes:
+        notes[-1] += ", fell back"
     dest = raw_dir / kr_id
     shutil.rmtree(dest, ignore_errors=True)
     tmp.rename(dest)
     return FetchResult(kr_id=kr_id, branch=branch, commit=commit,
                        base_edition=_base_edition(dest), branches_available=available,
                        retrieved_utc=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                       n_files=len(list(dest.glob("*.txt"))), han_chars=n, note="; ".join(notes))
+                       n_files=len([f for f in dest.glob("*.txt") if not f.name.startswith(".")]), han_chars=n, note="; ".join(notes))
 
 
 def read_manifest(path: Path) -> dict[str, dict]:
