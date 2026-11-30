@@ -72,4 +72,6 @@ These fix what a "character" and a "count" mean, so results are comparable acros
 
 | Date | Source | Item | Version / commit | Edition | Notes |
 |---|---|---|---|---|---|
-| | | | | | Nothing downloaded yet |
+| 2026-11-30 | Kanripo (GitHub) | KR-Catalog, KR-Gaiji | commits in [manifests/kanripo_meta.tsv](../manifests/kanripo_meta.tsv) | | Metadata |
+| 2026-11-30 | Kanripo (GitHub) | All catalog entries: 9,342 repositories fetched; 806 catalog IDs have no public repository | per text in [manifests/kanripo_editions.tsv](../manifests/kanripo_editions.tsv) | WYG 3,085; T 2,469; CBETA 1,694; ZTDZ 1,502; SBCK 452; master 137; HFL 2 | Trial run in the cloud environment: 3.4 GB raw, 693 million characters after cleaning. Rebuild with `archaism fetch --all --pinned` |
+| — | CBDB | — | — | — | Not reachable from the cloud environment (Hugging Face blocked); to be fetched on Simon's machine with a pinned release |

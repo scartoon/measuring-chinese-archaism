@@ -87,4 +87,18 @@ Pilot rule 3: no 8-character string of any (unmasked) test passage may occur in 
 
 **Pilot texts only (45 texts).** Fetch 6 seconds; clean 6 million characters; indexes 35 seconds; build and leak check under a minute. With only these 45 texts as reference, masking is incomplete (about 1 to 7% of each text masked at k = 8), and with no CBDB link every text is Tier B. Equal era budget came out at about 430,000 characters, set by the Warring States era. Leak check: 0 hits at k = 12, 8 and 6 with `mask_in_training` on.
 
-**All of Kanripo.** See the retrieval note in [data-sources.md](data-sources.md).
+**All of Kanripo (k = 8 only, still without CBDB).** Fetching 9,342 texts took about 40 minutes with 16 parallel downloads and 3.4 GB of disk; 806 catalog IDs have no public repository. Cleaning took under 2 minutes on 4 cores and left 693 million characters. The k = 8 masking indexes took 4 minutes and 1.5 GB on disk; the largest (texts before 780) holds 44 million distinct 8-grams from 1,327 dated texts. Era build and leak check took about 20 seconds each. The leak check passed.
+
+Characters available per era after masking, before equalising:
+
+| Era | Texts | Characters | Note |
+|---|---|---|---|
+| Warring States | 12 | 648,000 | Sets the budget for every era |
+| Western Han | 12 | 933,000 | |
+| Eastern Han to Jin | 474 | 13.6 million | 10.7 million of it Buddhist translations, so the half-share cap matters |
+| Southern and Northern Dynasties | 190 | 7.3 million | |
+| Mid-Tang contemporaries | 22 | 1.3 million | Thin: without CBDB only texts with catalog dates inside 750–850 qualify. CBDB linking should add more |
+
+So the equal budget at full scale is about 650,000 characters per era, set by the Warring States (the Warring States draw reached 567,000 because its 子部 texts hit the half-share cap). Masking removed only 1 to 2.4% of each test author's text at k = 8 (韓愈 1.1%, 柳宗元 2.0%, 陸贄 2.4%). Without CBDB the test texts are dated by dynasty and masked only against texts before 618, so these figures will rise somewhat once CBDB dates move the cut-off to 780.
+
+Test chunks in the five shared genres, by author: 韓愈 330, 柳宗元 404, 獨孤及 196, 陸贄 248, 權德輿 471, 李商隱 126, 白居易 244, 元稹 176.
