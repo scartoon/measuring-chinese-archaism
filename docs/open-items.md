@@ -40,7 +40,7 @@ Proposals for most of these are in [pilot-texts.md](pilot-texts.md) (30 November
 - Representative year for each era (proposed: −350, −100, 200, 500, 800).
 - The 古文 movement member list for leave-movement-out (proposed list in pilot-texts.md). Open question: does 劉禹錫 count as outside the movement?
 - **Whether Tier B texts may train era models** if wholly inside the era window (proposed: yes).
-- **Training budget**: accept about 430,000 characters per era, admit composite Warring States texts, or drop the Warring States era (pilot-texts.md, section 3).
+- **Training budget**: accept about 650,000 characters per era, admit composite Warring States texts, or drop the Warring States era (pilot-texts.md, section 3).
 - **Leak-check handling**: mask shared 8-character strings in training text (proposed), or drop whole training pieces.
 - **於/于 kept distinct** in normalisation, against the report's example (see data-sources.md, counting rule 2).
 - The final 虛詞 list for the function-word channel.

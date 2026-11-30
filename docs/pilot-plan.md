@@ -114,7 +114,7 @@ Built 30 November 2026: the scripts are the `archaism` package in `src/archaism/
 
 These do not change any pass or fail criterion above. They record where the build had to go beyond the report, all marked as proposals in [pilot-texts.md](pilot-texts.md) and [data-sources.md](data-sources.md):
 
-- **Training budget (rule 4).** The Warring States era supplies only about 430,000 characters once disputed and composite texts are excluded, well under the 1.5 to 2 million hoped for. Options are listed in pilot-texts.md, section 3.
+- **Training budget (rule 4).** The Warring States era supplies only about 650,000 characters across all of Kanripo once disputed and composite texts are excluded, well under the 1.5 to 2 million hoped for. Options are listed in pilot-texts.md, section 3.
 - **Leak check (rule 3).** Tang 表狀 share thousands of official titles and formulae with Tang administrative texts. Proposed handling: mask the shared 8-character strings in the training text, so that test passages are untouched and the check passes as an independent verification.
 - **Tier B in era models (rule 7 and data-sources.md).** Proposed, so that dynasty-dated non-archaizing material can anchor eras.
 - **梁肅** has no collection of his own in Kanripo, so he cannot be a test author; he stays on the movement list.
