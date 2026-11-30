@@ -1,8 +1,8 @@
 # Data sources manifest
 
-Status: **assessed, nothing downloaded yet** (29 November 2026). Figures marked *checked* were verified on 29 November 2026; *approximate* ones are from memory and need confirming. Source: section 3 of the [scoping report](scoping-report.md).
+Status: **pipeline built, trial runs done** (30 November 2026; see [pipeline.md](pipeline.md)). Assessed 29 November 2026. Figures marked *checked* were verified on 29 November 2026; *approximate* ones are from memory and need confirming. Source: section 3 of the [scoping report](scoping-report.md).
 
-Corpus texts are never committed to this repository. Download scripts will fetch them into the git-ignored `data/` directory, and each fetch will add a row to the retrieval log at the bottom of this file (source, repository or file, commit or version, edition, retrieval date).
+Corpus texts are never committed to this repository. `archaism fetch` downloads them into the git-ignored `data/` directory and records, for every text, the witness (git branch), the exact commit, the edition actually transcribed and the retrieval time in [`manifests/kanripo_editions.tsv`](../manifests/kanripo_editions.tsv), which is committed. `archaism fetch --pinned` rebuilds exactly the same corpus from it. The retrieval log at the bottom of this file summarises each run.
 
 ## Sources
 
@@ -20,11 +20,14 @@ Corpus texts are never committed to this repository. Download scripts will fetch
 
 ## Editions
 
+**Findings from the 30 November 2026 fetch.** In Kanripo each witness of a text is a git branch of its repository (`SBCK`, `WYG`, `T`, `ZTDZ`, `master`, ...). The catalog lists only one edition per text and undercounts: it names SBCK for 135 texts, but the 韓愈 (KR4c0044), 陸贄 (KR4c0039), 元稹 (KR4c0068) and 白居易 (KR4c0069) repositories all have SBCK branches the catalog does not mention. So `git ls-remote` is the authority on which witnesses exist. Some branches are stubs (李商隱 KR4c0076's SBCK branch has 60% of its juan files empty), and file headers can misstate the edition (KR4c0076's WYG files say BASEEDITION SBCK); the page-break tags (`<pb:KR4c0076_WYG_003-1a>`) are reliable. 史記 (KR2a0001) exists only as `master`, a punctuated text from the TLS project without commentary.
+
 The edition is part of the measurement. Kanripo often holds several witnesses (for example both 四部叢刊 and 文淵閣 四庫 for the 劉蛻 collection). 四庫 editions were edited in the Qianlong era, with politically motivated word changes and character normalisation. Rules:
 
 1. Prefer 四部叢刊 or another pre-Qing witness where Kanripo has one; fall back to 四庫 and record it.
 2. Record the edition and the Kanripo repository commit for every text used.
 3. Never mix witnesses of one text within a single model.
+4. Implemented order of preference (proposed here): SBCK, then T/CBETA (Buddhist canon), ZTDZ/HFL (Daoist canon), WYG, then Kanripo `master`. A branch that is a stub (under 2,000 characters, or over a quarter of its juan files nearly empty) is skipped. A test text can be pinned to a witness in `config/pilot.toml`.
 
 ## Dating rules
 
@@ -38,25 +41,32 @@ Kanripo dates people, not texts. Each text gets a date range and a record of whi
 |---|---|
 | Both life dates known | Age 20 to death |
 | Only CBDB index year | Index year ± 20 |
+| Only death year (*proposed here*) | Death − 40 to death |
+| Only birth year (*proposed here*) | Birth + 20 to birth + 70 |
+| Only floruit, e.g. "fl. 806 - 820" (*proposed here*) | Floruit range ± 10 |
 | Dynasty only | Dynasty span |
+| Hand rule (*proposed here*), [config/date_overrides.tsv](../config/date_overrides.tsv) | Conventional range for plain-text classics with no listed author (論語, 左傳, 孟子 正文 ...); to be verified against a standard reference |
 | Dated piece in a collection (preface, colophon, reign-year title such as 「元和十年」) | That year, converted by a deterministic reign-year table |
 
 A model may find a date phrase in the text, but **no model may assign a date from its own knowledge**: that knowledge comes from the traditional datings under test.
 
-**Tiers.** Tier A: single-author 別集 whose author has CBDB life dates, plus excavated texts. Tier B: dynasty only. Tier C: compiled, anonymous or disputed. Era models train on Tier A only; B and C are scored, never trained on. Compilations, commentaries and histories need hand rules, since the listed person may be a later compiler. Texts disputed on linguistic grounds (列子, Old Text 尚書, 孔叢子, 關尹子 and similar) never train.
+**Tiers.** Tier A: single-author 別集 whose author has CBDB life dates, plus excavated texts. Tier B: dynasty only. Tier C: compiled, anonymous or disputed. Era models train on Tier A only; B and C are scored, never trained on. **Proposed change (30 November 2026):** Tier B texts may also train an era model if their whole date range lies inside the era window. Without this, no Buddhist translation (translators are dated by dynasty) and no undated 筆記 could anchor any era, which defeats the wide, non-archaizing design. Implemented as `allow_tier_b` per era in `config/pilot.toml`; Simon to confirm.
+
+Catalog dates are not reliable on their own: KR-Catalog gives 柳宗元 as 733 to 819 (correct: 773 to 819). A disagreement of more than two years between catalog and CBDB is flagged `catalog_cbdb_mismatch` and CBDB wins. Other flags: `uncertain_dynasty` (catalog has "唐?" or "隋 or 唐初期"), `multi_author`, `no_cbdb_match`, `ambiguous_cbdb`, `compiled_or_anonymous`, `commentary_in_text`, `disputed`. Disputed texts are listed in [config/disputed.tsv](../config/disputed.tsv). Compilations, commentaries and histories need hand rules, since the listed person may be a later compiler. Texts disputed on linguistic grounds (列子, Old Text 尚書, 孔叢子, 關尹子 and similar) never train.
 
 ## Counting rules
 
 These fix what a "character" and a "count" mean, so results are comparable across runs. They follow the scoping report; items marked *proposed* are not in the report and should be confirmed before the pilot.
 
 1. **Unit.** The character is the unit for models, chunk sizes and training budgets.
-2. **Normalisation.** Normalise variant characters to one standard (於/于, 爲/為 and similar) before modelling; mask known taboo substitutions (e.g. 玄 written 元 for the Kangxi emperor). The normalisation table is versioned in the repository. *Proposed:* strip modern punctuation and markup before counting, keeping sentence boundaries as a separate marker.
-3. **Quotation masking.** Mask spans matching any character n-gram of length k in earlier-dated texts (k = 12, 8, 6; default 8), plus the clause after explicit quotation formulas (「…曰」, 「…云」 after a book or person name). Masked spans are excluded from scores and from training counts but kept as context.
+2. **Normalisation.** Normalise variant characters to one standard (爲/為 and similar) before modelling; collapse known taboo substitutions (e.g. 玄 written 元 for the Kangxi emperor) into one token in all texts. The tables are versioned in the repository: [config/variants.tsv](../config/variants.tsv) (about 300 pairs, version 0) and [config/merge_classes.tsv](../config/merge_classes.tsv). **Changed 30 November 2026:** 於/于 are *not* merged, although the report listed them as an example. 于 is the older form and its replacement by 於 is a real diachronic change, so merging them would erase exactly the kind of signal the project measures. Tang taboo substitutions (代 for 世, 人 for 民) are listed but off, since they are a genuine feature of Tang writing. All punctuation and markup are dropped and no sentence-boundary marker is kept, because most Kanripo witnesses are unpunctuated and punctuated ones must look the same. The variant table is the main cleaning task left: inspecting 韓愈 and 柳宗元 SBCK pieces turned up dozens of further variants (丗, 𥙊, 㓕, 䰟 ...), and `archaism orthography-report` lists candidates.
+3. **Quotation masking.** Mask spans matching any character n-gram of length k in earlier-dated texts (k = 12, 8, 6; default 8), plus explicit quotation formulas. As implemented: a formula is a *book* name followed by 曰 or 云 (詩曰, 書云, 傳曰, 語曰 ...), and the k − 1 characters after it are masked, since the texts are unpunctuated and the end of the clause is not visible. Person names (孔子曰, 子曰) are left out: in pre-Han texts they introduce speech, and masking them removed a quarter of the 論語 in testing. Masked spans are excluded from scores and from training counts but kept as context.
 4. **Training budget.** Every era model trains on the same number of unmasked characters (about 1.5 to 2 million for the pilot, set by the smallest era); larger eras are subsampled several times.
 5. **Chunks.** Score in 300-character chunks; report a piece's median linguistic date and the spread across chunks. *Proposed:* chunk lengths count unmasked characters only, and a final chunk shorter than half the length is merged with the previous one.
 6. **Genre.** Tag by title suffix (書, 序, 記, 說, 論, 表, 狀, 碑, 墓誌銘, 祭文, 傳); unresolved titles are tagged by hand or with LLM help, then checked.
 7. **Function words.** The function-word channel keeps a fixed list of about 100 虛詞 (之 其 者 也 矣 焉 乎 哉 而 以 於 為 所 乃 則 既 便 將 把 是 底 了 著 這 那 …) and replaces every other character with a placeholder. The final list is versioned before the pilot.
-8. **Leak check.** No 8-character string of a test passage may occur in training data outside masked quotations.
+8. **Leak check.** No 8-character string of a test passage may occur in training data outside masked quotations. *Proposed:* 8-character strings shared with any test or held-out text are masked in the training text before training (`leak.mask_in_training`); see [pipeline.md](pipeline.md).
+9. **Division cap** (*proposed*). No single Kanripo division (經, 史, 子, 集, 道藏, 佛藏) may supply more than half of an era's training characters.
 
 ## Retrieval log
 

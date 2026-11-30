@@ -1,0 +1,15 @@
+# Merge classes: every character in a class is replaced by the first one, in
+# ALL texts, so an edition's taboo substitutions cannot look like a date
+# signal. Columns: class_id<TAB>characters<TAB>enabled(yes/no)<TAB>note.
+# Version 0 (2026-11-30).
+qing_xuan	元玄	yes	Kangxi (玄燁) taboo: 四庫 editions write 元 for 玄. Token shown as 元
+qing_hong	弘宏	yes	Qianlong (弘曆) taboo: 宏 for 弘
+qing_li	歷曆厯	yes	Qianlong (弘曆) taboo: 歷/厯 for 曆
+qing_qiu	丘邱	yes	Confucius taboo from 1726: 邱 for 丘
+qing_yin	胤允	no	Yongzheng (胤禛) taboo; 允 is common in its own right, so off by default
+tang_shi	世代	no	Tang Taizong (李世民): 代 for 世. Real feature of Tang writing; off
+tang_min	民人	no	Tang Taizong: 人 for 民. Off for the same reason
+tang_zhi	治理	no	Tang Gaozong (李治): 理 for 治. Off
+tang_yuan	淵泉	no	Tang Gaozu (李淵): 泉 for 淵. Off
+tang_hu	虎武獸	no	Tang (李虎): 武/獸 for 虎. Off
+copy_yi_si	已巳	yes	SBCK and other prints write 巳 for 已 throughout; merging loses the cyclical-branch 巳 (辛巳) but does so in every text alike. 己 is not merged

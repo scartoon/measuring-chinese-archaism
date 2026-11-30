@@ -1,0 +1,26 @@
+# Hand date rules for texts the catalog cannot date (plain-text classics with
+# no listed author, composite works). Conventional ranges written from general
+# knowledge on 2026-11-30: VERIFY against a standard reference before any
+# result depends on them. Tier B = may anchor an era model if its whole range
+# lies inside the era; tier C = never trains, but still counts as an earlier
+# text for quotation masking.
+# Columns: kr_id	date_lo	date_hi	tier	note
+kr_id	date_lo	date_hi	tier	note
+KR1a0001	-900	-200	C	周易 正文: composite, Western Zhou core plus Warring States/Han 傳
+KR1b0001	-1000	-300	C	尚書 正文: held out entirely (pilot rule 2); range covers New Text only, used for masking
+KR1c0001	-1000	-600	C	毛詩 正文
+KR1d0001	-400	-100	C	周禮 正文: date disputed
+KR1d0025	-500	-200	C	儀禮 正文
+KR1d0052	-400	-50	C	禮記 正文: compiled in Han
+KR1e0001	-400	-300	B	春秋左傳 正文
+KR1e0005	-300	-130	C	公羊傳 正文: written down in Han
+KR1e0008	-300	-50	C	穀梁傳 正文
+KR1f0001	-400	-200	C	孝經 正文
+KR1h0001	-320	-280	B	孟子 正文
+KR1h0004	-479	-350	B	論語 正文: composite
+KR1j0001	-300	-100	C	爾雅 正文
+KR4a0001	-300	150	C	楚辭: anthology
+KR5c0126	-350	-150	C	莊子: composite (inner chapters would be B if split out)
+KR5c0057	-500	-250	C	老子
+KR2e0001	-450	-300	B	國語
+KR2e0003	-300	-6	C	戰國策: compiled by 劉向

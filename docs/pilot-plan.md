@@ -1,12 +1,12 @@
 # Pilot plan: Tang 古文 versus parallel prose
 
-Status: **planned, not started** (29 November 2026). This turns section 5 of the [scoping report](scoping-report.md) into a checklist. Where this file goes beyond the report it says so ("proposed here"). The pass and fail criteria below are fixed now, before any scoring, and should not be edited after step 4 has been run except to record results.
+Status: **data pipeline built, text list proposed, no scoring yet** (30 November 2026). Planned 29 November 2026. This turns section 5 of the [scoping report](scoping-report.md) into a checklist. Where this file goes beyond the report it says so ("proposed here"). The pass and fail criteria below are fixed now, before any scoring, and should not be edited after step 4 has been run except to record results.
 
 ## The question
 
 Do 韓愈 and 柳宗元 read measurably older than their parallel-prose (駢文) contemporaries writing in the same genres, once quotation is removed? And can a model tell, blind, which of two passages is doing the impression, and show what gave it away?
 
-The movement's own programme makes a sharp prediction. In 《答李翊書》 韓愈 says he read nothing but 「三代兩漢之書」 yet insists on 「惟陳言之務去」. Read as a hypothesis (our inference, not the letter's claim), that predicts language that sounds Han while quoting Han rarely: an archaism gap that survives quotation masking almost intact. The wording of the letter is quoted from memory and must be checked against a named edition before citing.
+The movement's own programme makes a sharp prediction. In 《答李翊書》 韓愈 says he read nothing but 「三代兩漢之書」 yet insists on 「惟陳言之務去」. Read as a hypothesis (our inference, not the letter's claim), that predicts language that sounds Han while quoting Han rarely: an archaism gap that survives quotation masking almost intact. Wording checked 30 November 2026 against 《朱文公校昌黎先生文集》 卷十六 (四部叢刊 text, Kanripo KR4c0044): 「始者非三代兩漢之書不敢觀，非聖人之志不敢存」 and 「惟陳言之務去，戞戞乎其難哉」 (the SBCK print writes 戛 as 戞).
 
 ## Ground rules
 
@@ -34,6 +34,8 @@ Candidate eras and anchor texts, from the report:
 | Mid-Tang contemporaries | Tang writers outside the movement, plus Tang biji |
 
 Hold out one text per era for step 2. Representative years for each era are needed for the weighted date; they are not fixed in the report and should be chosen and recorded before scoring (proposed here).
+
+The concrete, wider anchor lists (including 筆記, Buddhist translations and administrative texts), the held-out texts and the proposed representative years are in [pilot-texts.md](pilot-texts.md) and `config/pilot.toml`, as a proposal for Simon to correct.
 
 ### 2. Sanity check
 
@@ -105,3 +107,14 @@ The pilot is discouraging, and the design should be rethought before scaling to 
 ## Outputs
 
 Proposed here, to keep results reproducible: scripts under `src/`, a fixed configuration file recording eras, representative years, character budget, k values and the movement member list, and result tables under `results/` (derived data, possibly CC BY 4.0 later). Texts themselves stay in the git-ignored `data/`.
+
+Built 30 November 2026: the scripts are the `archaism` package in `src/archaism/`, the configuration is `config/pilot.toml`, and [pipeline.md](pipeline.md) explains how to run each step. Steps 1 (data side) and 3 (target set) are implemented up to the point where KenLM training begins; scoring (steps 4 to 6) is not yet written.
+
+## Implementation notes (30 November 2026)
+
+These do not change any pass or fail criterion above. They record where the build had to go beyond the report, all marked as proposals in [pilot-texts.md](pilot-texts.md) and [data-sources.md](data-sources.md):
+
+- **Training budget (rule 4).** The Warring States era supplies only about 430,000 characters once disputed and composite texts are excluded, well under the 1.5 to 2 million hoped for. Options are listed in pilot-texts.md, section 3.
+- **Leak check (rule 3).** Tang 表狀 share thousands of official titles and formulae with Tang administrative texts. Proposed handling: mask the shared 8-character strings in the training text, so that test passages are untouched and the check passes as an independent verification.
+- **Tier B in era models (rule 7 and data-sources.md).** Proposed, so that dynasty-dated non-archaizing material can anchor eras.
+- **梁肅** has no collection of his own in Kanripo, so he cannot be a test author; he stays on the movement list.

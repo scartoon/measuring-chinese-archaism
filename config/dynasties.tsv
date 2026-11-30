@@ -1,0 +1,75 @@
+# Dynasty spans (years; negative = BCE) used for "dynasty only" date ranges.
+# Columns: name<TAB>start<TAB>end<TAB>note. Names are matched longest first.
+# Conventional political dates; a text's range is the whole span.
+夏	-2070	-1600	legendary; never used for training
+周	-1046	-256
+西周	-1046	-771
+東周	-770	-256
+春秋	-770	-476
+戰國	-475	-221
+戦國	-475	-221	Japanese glyph form in catalog
+秦	-221	-207
+漢	-206	220
+前漢	-206	8
+西漢	-206	8
+新	9	23
+後漢	25	220	in Kanripo catalogs 後漢 = Eastern Han (the Buddhist canon usage), not the Five Dynasties state
+東漢	25	220
+三國	220	280
+魏	220	266	Cao Wei
+曹魏	220	266
+蜀	221	263
+吳	222	280
+晉	266	420
+前晉	266	316
+西晉	266	316
+東晉	317	420
+六朝	220	589
+南北朝	420	589
+劉宋	420	479
+南朝宋	420	479
+齊	479	502
+蕭齊	479	502
+南齊	479	502
+梁	502	557
+陳	557	589
+北魏	386	534
+後魏	386	534
+元魏	386	534
+東魏	534	550
+西魏	535	557
+北齊	550	577
+高齊	550	577
+北周	557	581
+宇文周	557	581
+前秦	351	394
+符秦	351	394
+苻秦	351	394
+後秦	384	417
+姚秦	384	417
+西秦	385	431
+乞伏秦	385	431
+北涼	397	439
+前涼	320	376
+隋	581	618
+唐	618	907
+五代	907	960
+後梁	907	923
+後唐	923	937
+後晉	936	947
+後周	951	960
+南唐	937	975
+南漢	917	971
+後蜀	934	965
+前蜀	907	925
+宋	960	1279	in catalogs 宋 alone = Zhao Song; 劉宋 is written out
+北宋	960	1127
+南宋	1127	1279
+遼	907	1125
+西夏	1038	1227
+金	1115	1234
+元	1271	1368
+明	1368	1644
+清	1644	1912
+淸	1644	1912	glyph variant in catalog
+民國	1912	1949

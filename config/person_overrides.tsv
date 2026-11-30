@@ -1,0 +1,5 @@
+# Hand decisions for catalog persons that CBDB linking cannot settle (no match,
+# ambiguous match, or a catalog typo). Settle each from CBDB itself or a
+# standard reference, never from a model's memory.
+# Columns: name	dynasty	cbdb_personid	birth	death	note
+name	dynasty	cbdb_personid	birth	death	note

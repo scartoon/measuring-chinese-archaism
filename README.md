@@ -2,7 +2,7 @@
 
 How deliberately, and how successfully, did Chinese writers imitate older language across two thousand years of Classical Chinese? This project tries to put a number on it.
 
-> **Status (29 November 2026): scoping done, pilot planned, no code or data yet.** The literature search found no prior work measuring archaism this way, so the project looks open. Next step is the Tang pilot below. Nothing here is a result yet.
+> **Status (30 November 2026): scoping done; corpus pipeline built and trial-run; pilot text list proposed, awaiting Simon's corrections; no scoring yet.** The literature search found no prior work measuring archaism this way, so the project looks open. Nothing here is a result yet.
 
 ## Documents
 
@@ -10,6 +10,8 @@ How deliberately, and how successfully, did Chinese writers imitate older langua
 | --- | --- |
 | [docs/scoping-report.md](docs/scoping-report.md) | The full scoping report: novelty check, the method explained from first principles, data assessment, risk handling, pilot |
 | [docs/pilot-plan.md](docs/pilot-plan.md) | The pilot as a checklist, with pass/fail criteria fixed in advance |
+| [docs/pilot-texts.md](docs/pilot-texts.md) | **Proposed** pilot text list (test texts, era anchors, movement list) and the decisions waiting on Simon |
+| [docs/pipeline.md](docs/pipeline.md) | How to run the corpus pipeline, and what each step does in plain terms |
 | [docs/related-work.md](docs/related-work.md) | Bibliography with citations and verification status |
 | [docs/data-sources.md](docs/data-sources.md) | Data sources, licences, editions, dating and counting rules, retrieval log |
 | [docs/open-items.md](docs/open-items.md) | Outreach log, things still to check, decisions pending |
@@ -88,9 +90,23 @@ A literature search in English, Chinese and Japanese (including CNKI and Wanfang
 
 No one found treats the gap between linguistic and actual date as a measure of archaism across revival movements. Full bibliography in [docs/related-work.md](docs/related-work.md).
 
+## Code
+
+The `archaism` package (`src/archaism/`) downloads all of Kanripo with pinned commits, cleans and dates it, masks quotations, builds equal-sized era training sets and the held-out test set, and runs the leak check. Configuration and versioned tables live in `config/`; pinned editions in `manifests/`.
+
+```bash
+pip install -e '.[test]' && pytest -q
+archaism fetch-meta --pinned && archaism catalog
+archaism fetch --all --pinned && archaism clean --all
+archaism cbdb-download --url … --sha256 … && archaism link-cbdb && archaism dates
+archaism pilot-index && archaism pilot-build && archaism leak-check
+```
+
+Details in [docs/pipeline.md](docs/pipeline.md).
+
 ## Reproducibility and data policy
 
-- **Corpus texts are never committed to this repository.** Source licences vary, and some (notably ctext.org) restrict redistribution. Instead the repository will hold download scripts and a manifest recording each source, edition and retrieval date. Downloaded texts live under `data/`, which is git-ignored.
+- **Corpus texts are never committed to this repository.** Source licences vary, and some (notably ctext.org) restrict redistribution. Instead the repository holds the download scripts and [`manifests/kanripo_editions.tsv`](manifests/kanripo_editions.tsv), which records the witness, git commit and retrieval date of every text. Downloaded texts live under `data/`, which is git-ignored. Nothing derived from CBDB (CC BY-NC-SA) is committed.
 - Counting rules, normalization choices and dating evidence will be recorded alongside the code.
 - Derived data (tables, scores, results) may later be released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) so that it can be cited.
 

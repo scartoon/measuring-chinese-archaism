@@ -1,6 +1,6 @@
 # Open items and outreach log
 
-Last updated 29 November 2026.
+Last updated 30 November 2026.
 
 ## Outreach log
 
@@ -27,15 +27,30 @@ The Chinese-database pass (Baidu Scholar, Google Scholar, CNKI overseas, Wanfang
 ## Facts stated from memory, to verify before relying on them
 
 - ctext's total size.
-- Whether CBDB has a person-to-text table usable for linking.
+- Whether CBDB has a person-to-text table usable for linking. The linker uses BIOG_TEXT_DATA and TEXT_CODES if they exist and works without them; confirm on the real database.
 - The Universal Dependencies Kanbun tagger.
-- The wording of 《答李翊書》 (「非三代兩漢之書不敢觀」, 「惟陳言之務去」): check against a named edition.
+- ~~The wording of 《答李翊書》~~: checked 30 November 2026 against the SBCK 朱文公校昌黎先生文集 卷十六 (Kanripo KR4c0044); both phrases are as quoted.
 - Kanripo service status: homepage reported down since 5 Feb 2026; API page has a June 2026 redesign notice. GitHub works either way.
 
 ## Decisions to make before the pilot
 
-- Representative year for each era (needed for the weighted linguistic date).
-- The 古文 movement member list for leave-movement-out, fixed from literary history before scoring.
-- The final 虛詞 list for the function-word channel and the character normalisation table.
-- Who chooses the blind-test pairs (Dar, or someone else if Dar runs the models) and the famous/obscure split.
-- Whether CBETA and excavated texts join the pilot or wait for scale-up.
+Proposals for most of these are in [pilot-texts.md](pilot-texts.md) (30 November 2026); they wait on Simon.
+
+- **The pilot text list**: test texts, era anchors, held-out sanity texts (proposed in pilot-texts.md).
+- Representative year for each era (proposed: −350, −100, 200, 500, 800).
+- The 古文 movement member list for leave-movement-out (proposed list in pilot-texts.md). Open question: does 劉禹錫 count as outside the movement?
+- **Whether Tier B texts may train era models** if wholly inside the era window (proposed: yes).
+- **Training budget**: accept about 430,000 characters per era, admit composite Warring States texts, or drop the Warring States era (pilot-texts.md, section 3).
+- **Leak-check handling**: mask shared 8-character strings in training text (proposed), or drop whole training pieces.
+- **於/于 kept distinct** in normalisation, against the report's example (see data-sources.md, counting rule 2).
+- The final 虛詞 list for the function-word channel.
+- Who chooses the blind-test pairs (Dar is the obvious candidate) and the famous/obscure split.
+- Whether excavated texts join the pilot or wait for scale-up. (Buddhist translations are now in the proposed era anchors, from Kanripo's Taisho texts rather than CBETA directly.)
+
+## Data work still to do
+
+- **Extend the glyph-variant table** before scoring (config/variants.tsv is version 0). Use `archaism orthography-report` and Unihan's kZVariant/kCompatibilityVariant data. This matters most: edition orthography could otherwise pass for a date signal.
+- Run the full pipeline on Simon's machine with CBDB (CBDB could not be reached from the cloud environment), then settle `ambiguous` and `none` links for the pilot authors in config/person_overrides.tsv.
+- Verify the conventional dates in config/date_overrides.tsv against a standard reference.
+- Spot-check piece splitting and genre tags for the ten test collections (`archaism pieces-report -v KR4c0044`).
+- Write the scoring step (KenLM training on `data/pilot/k*/eras/`, then pilot-plan.md steps 4 to 6).

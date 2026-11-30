@@ -1,0 +1,24 @@
+# Texts disputed on linguistic or authorship grounds: never used to train an
+# era model (pilot ground rule 8). They may be scored as test cases.
+# Columns: kr_id<TAB>title<TAB>reason. kr_id may be blank: then any catalog
+# entry whose title matches exactly is caught.
+	列子	楊伯峻's linguistic case for a late date; test case
+	沖虛至德真經	= 列子
+	孔叢子	date and authorship disputed
+	關尹子	widely regarded as a late forgery
+	孔子家語	王肅's compilation, authenticity disputed
+	鬼谷子	date disputed
+	尚書	Old Text chapters forged; ALL 尚書 text is held out (pilot ground rule 2)
+	尚書正義	contains 尚書 text
+	尚書注疏	contains 尚書 text
+	古文尚書	contains 尚書 text
+	尚書大傳	contains 尚書 text
+	亢倉子	Tang forgery
+	子華子	Song forgery
+	鶡冠子	date disputed
+	文子	date disputed
+	六韜	date disputed
+	竹書紀年	transmitted version disputed
+	穆天子傳	date disputed
+	周禮	date disputed (Warring States to Han)
+	周禮注疏	contains 周禮 text
