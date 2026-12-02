@@ -14,7 +14,7 @@ How deliberately, and how successfully, did Chinese writers imitate older langua
 | [docs/pipeline.md](docs/pipeline.md) | How to run the corpus pipeline, and what each step does in plain terms |
 | [docs/related-work.md](docs/related-work.md) | Bibliography with citations and verification status |
 | [docs/data-sources.md](docs/data-sources.md) | Data sources, licences, editions, dating and counting rules, retrieval log |
-| [docs/open-items.md](docs/open-items.md) | Outreach log, things still to check, decisions pending |
+| [docs/open-items.md](docs/open-items.md) | People to consult, things still to check, decisions pending |
 
 ## The idea
 
@@ -86,7 +86,7 @@ A literature search in English, Chinese and Japanese (including CNKI and Wanfang
 - **Storey & Mimno 2020** (*Journal of Cultural Analytics*): Greek authors centuries apart who write alike. Author similarity, not dating.
 - **Schalmey** (Trier): dating Literary Chinese by the first attestation of its words, aimed at forgeries. The main risk to novelty; worth asking directly.
 - **谢序华《唐宋仿古文言句法》** (2011) and related papers: hand comparison of Tang–Song 古文 syntax with the 左傳. The qualitative hypothesis this project would quantify.
-- **Zuoyu Tian's 2025 Indiana dissertation** on computational language change in ancient Chinese: not yet read; requested.
+- **Zuoyu Tian's 2025 Indiana dissertation** on computational language change in ancient Chinese: not yet read.
 
 No one found treats the gap between linguistic and actual date as a measure of archaism across revival movements. Full bibliography in [docs/related-work.md](docs/related-work.md).
 

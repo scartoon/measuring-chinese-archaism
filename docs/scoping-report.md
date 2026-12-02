@@ -48,22 +48,6 @@ Terms with no relevant hits: 古文运动 + 语言模型; 前后七子 or 桐城
 
 The novelty is not the method (perplexity comparison is standard and the 典雅度 paper already uses it on Chinese). It is turning dating error into the object of study: one scale on which 韓愈, 李夢陽 and 姚鼐 can be compared, with quotation removed and genre held fixed, validated on a known forgery. That is publishable in Digital Scholarship in the Humanities or Journal of Cultural Analytics if the validation works. The main risk to novelty is the Schalmey dissertation if it extends to measuring archaism; it is worth asking him directly.
 
-### Draft email to Donald Sturgeon
-
-Sturgeon is now Assistant Professor in Computer Science at Durham. The draft below is kept for the record. Simon emailed Sturgeon on 29 November 2026; the text actually sent may differ from this draft (see [open-items.md](open-items.md)).
-
-> Subject: Prior work on measuring archaism in Literary Chinese?
->
-> Dear Dr Sturgeon,
->
-> I am an independent researcher (a software engineer who reads Classical Chinese) starting a project to measure archaism quantitatively. The idea is to train language models on securely dated texts from each period, estimate a "linguistic date" for each text, and treat the gap between that and its actual date as a measure of how successfully writers imitated older language, comparing the 古文 movement, the 前後七子 and 桐城派 within genre. Quotation would be removed first, using text-reuse detection along the lines of your work, and the Old Text 尚書 chapters would serve as a validation case.
->
-> Before going further I want to make sure I am not duplicating existing work. I know of Storey and Mimno's Greek study, Tian and Kübler's biji dating, Schalmey's lexeme-based dating, and the BNU 典雅度 perplexity index, but none of these measures archaism across periods in this way. Do you know of anything closer, published or in progress, including in Chinese or Japanese?
->
-> I would also be glad to hear whether ctext's parallel-passage data could be used for the quotation-removal step under its terms.
->
-> With thanks and best wishes, Simon
-
 ## 2. The method, from high-school math
 
 The whole method rests on one idea: a model of an era is a machine that assigns a probability to the next character, and a text "belongs" to the era whose machine is least surprised by it. Everything else is bookkeeping. I build it up in five steps with one made-up example; the numbers are invented to keep the arithmetic easy and say nothing about real Han or Tang usage.
