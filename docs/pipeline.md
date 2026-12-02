@@ -11,7 +11,7 @@ git clone https://github.com/scartoon/measuring-chinese-archaism.git
 cd measuring-chinese-archaism
 python -m venv .venv && . .venv/bin/activate
 pip install -e '.[test]'
-pytest -q                      # 16 tests, under a second, no network needed
+pytest -q                      # 19 tests, under a second, no network needed
 ```
 
 ## The full run
@@ -27,7 +27,15 @@ pytest -q                      # 16 tests, under a second, no network needed
 | 7 | `archaism dates` | Date range, tier and flags for every text: `data/meta/text_dates.jsonl` and a readable `dating_report.tsv` | Seconds |
 | 8 | `archaism pilot-index` | Build the quotation-masking reference indexes | Memory-heavy; see below |
 | 9 | `archaism pilot-build` | Era training sets and the test set, for k = 12, 8 and 6 | Minutes |
+| 9b | `archaism pilot-build --k 8 --variant no_liu full` | Robustness training sets: Mid-Tang without 劉禹錫, and full-size eras | Minutes |
 | 10 | `archaism leak-check` | Must print "leak check passed" before any scoring | Minutes |
+| 11 | `archaism train-lms` and `archaism train-lms --k 8 --variant no_liu full` | KenLM character 5-gram models: 4 eras × 3 seeds × 3 channels at each k, into `data/models/` | About 15 minutes on 4 cores |
+| 12 | `archaism score --k 8 --subset sanity` then `archaism sanity` | Sanity check on the held-out texts. Must pass before anything else | A minute |
+| 13 | `archaism score` and `archaism score --k 8 --variant no_liu full` | Surprisal of every test chunk under every model: `data/scores/` | Minutes |
+| 14 | `archaism results` and `archaism results --k 8 --variant no_liu full` | Linguistic dates, relative gaps with bootstrap intervals, within-author contrast: `results/` (committed; numbers only, no text) | Minutes |
+| 15 | `archaism blind` | Blind pairwise test. Needs the uncommitted pairs file and key in `data/pilot/blind/`; checks every passage against its committed hash first | Seconds |
+
+**KenLM.** Steps 11 to 15 need KenLM's `lmplz` and `build_binary` and its Python module. On Ubuntu: `apt install build-essential cmake libboost-program-options-dev libboost-system-dev libboost-thread-dev libboost-test-dev zlib1g-dev libbz2-dev liblzma-dev`, then `git clone https://github.com/kpu/kenlm && cd kenlm && mkdir build && cd build && cmake .. && make -j4 lmplz build_binary`, and `export KENLM_BIN=$PWD/bin`. On macOS use Homebrew's `boost` and `cmake`. For the Python module on Python 3.12 or later, the bundled Cython file is too old: `pip install cython && cython --cplus -3 python/kenlm.pyx -o python/kenlm.cpp && pip install .` from the kenlm folder (checked with Python 3.13 on 2 December 2026, kenlm commit 4cb443e).
 
 Steps 1 to 4 can be limited to the pilot texts with `--pilot` instead of `--all`, which takes under a minute, but quotation masking is only as good as the reference corpus, so the real run should fetch everything.
 

@@ -114,7 +114,30 @@ Built 30 November 2026: the scripts are the `archaism` package in `src/archaism/
 
 These do not change any pass or fail criterion above. They record where the build had to go beyond the report, all marked as proposals in [pilot-texts.md](pilot-texts.md) and [data-sources.md](data-sources.md):
 
+- **Decisions.** Simon accepted every proposal below on 2 December 2026 (see [pilot-texts.md](pilot-texts.md), section 3).
 - **Training budget (rule 4).** The Warring States era alone supplied only about 650,000 characters. On 2 December 2026 Simon merged Warring States and Western Han into one classical era (−475 to 8), which has 2.1 million characters. The equal budget is now about 1.33 million, set by Mid-Tang. Step 1's era list therefore has four eras, not five, and step 2's sanity check holds out two texts (孟子, 鹽鐵論) for the classical era.
 - **Leak check (rule 3).** Tang 表狀 share thousands of official titles and formulae with Tang administrative texts. Proposed handling: mask the shared 8-character strings in the training text, so that test passages are untouched and the check passes as an independent verification.
 - **Tier B in era models (rule 7 and data-sources.md).** Proposed, so that dynasty-dated non-archaizing material can anchor eras.
 - **梁肅** has no collection of his own in Kanripo, so he cannot be a test author; he stays on the movement list.
+
+## Scoring rules fixed before scoring (2 December 2026)
+
+Written and committed before any era model was trained. The code is `src/archaism/score.py` and `src/archaism/results.py`; their docstrings carry the same rules. Nothing here changes a criterion above; it makes each one computable without later choices.
+
+**Equal training size, corrected.** The Mid-Tang era cannot fill the 1.33 million budget without breaking the 50% cap on any one Kanripo division (its 史部 texts, 通典 and 元和郡縣志, are 842,701 of its characters), so its training sets had come out at 1.15 million while the other eras had 1.33 million. A smaller model is more surprised by everything, which would have pushed every text away from Mid-Tang. The budget is now the largest size every era can supply under the cap, the same for all eras.
+
+**Models.** Character 5-gram models trained with KenLM `lmplz` (modified Kneser-Ney smoothing, default settings, `--discount_fallback`), one per era, seed (three), channel and k. Main models at k = 12, 8 and 6. Robustness variants at k = 8 only: `no_liu` (Mid-Tang without 劉禹錫, KR4c0051, still equal sizes) and `full` (every era trained on all the text it can supply under the cap, one seed).
+
+**Channels.** Function words are the list in `config/function_words.txt` (version 1, fixed today), position-blind. Function-word channel: every other character becomes a placeholder `X`. Content channel: every function word becomes a placeholder `F`. Training and test text get the same transformation.
+
+**Surprisal.** Each unmasked stretch of a chunk is scored as its own sentence, as the training lines were cut, with no end-of-sentence token. A chunk's surprisal under an era is the mean over the era's seeds of the summed surprisal (bits) of its unmasked characters.
+
+**Linguistic date.** Era weights proportional to 2^(−surprisal), uniform prior; the chunk date is the weighted mean of the representative years (−200, 200, 500, 800). A piece's date is the median of its chunk dates.
+
+**Step 2, sanity check.** Full channel, k = 8, main models, scored before any target chunk. A held-out text's linguistic date is the median of its chunk dates; its actual date is the midpoint of its date range. Its assigned era is the one whose representative year is nearest; its true era is the one whose window contains its actual date. Pass: every held-out text is in its true era or a neighbour, and Spearman ≥ 0.8. `archaism results` refuses to run until this has passed.
+
+**Step 5, relative gap.** Pieces in the five shared genres. Reference for each genre: the median piece date of 陸贄 and 權德輿 (李商隱 is later and from another edition, so he is reported, not used as reference). A piece's gap is its date minus that reference; an author's gap is the median of his piece gaps; negative means older. Bootstrap: 1,000 resamples of pieces within each author, reference recomputed each time, seed 20261202.
+
+**Criteria 2 to 4 made exact.** Criterion 2: for 韓愈 and for 柳宗元 separately, the 95% interval lies below zero and the gap is at least 300 years (one era step: from the Mid-Tang representative year 800 to its neighbour's 500). Criterion 3: the combined 韓愈 and 柳宗元 gap at k = 6 is at least half the gap at k = 12, with the same sign. Criterion 4: the median date of 韓愈's 書 and 序 pieces is earlier than that of his 表狀 pieces (interval reported). The main result is the full channel; the function-word and content channels are reported alongside.
+
+**Criterion 5, blind test.** 26 pairs (11 famous, 15 obscure), drawn 2 December 2026 and committed as hashes (`pilot/blind_test.sha256`); every passage is checked against its hash before scoring. Full channel, k = 8, main models, seeds averaged; "Han model" in the decision rule above is the classical model, by Simon's decision. Pass: at least 18 of 26 correct (chance 3.8%), and at least 10 of the 15 obscure pairs correct, the same hit rate as the overall bar, so that "the obscure pairs do not drop to chance" has a number.

@@ -1,0 +1,163 @@
+# Function words (虛詞) for the function-word and content channels.
+# Version 1, fixed 2 December 2026, before any model was trained or scored.
+# One entry per line: character, tab, gloss. Lines starting with # are ignored.
+# Entries are normalised with the project normaliser when loaded, so the
+# traditional forms here match whatever form config/variants.tsv keeps.
+# The list is position-blind: a character that is sometimes a content word
+# (當, 將, 得, 信) counts as a function word everywhere. It mixes classical
+# items with markers of later usage (便, 卻, 這, 了, 被, 把), because the
+# absence of the later markers is part of what an archaizer imitates.
+#
+# Pronouns and demonstratives
+吾	I
+我	I
+予	I
+余	I
+爾	you; thus
+汝	you
+其	his, its; modal
+之	him, it; possessive; go
+彼	that
+此	this
+是	this; copula
+斯	this; then
+茲	this
+夫	that; sentence-initial
+他	other; he (later)
+某	so-and-so
+# Interrogatives and indefinites
+誰	who
+孰	who, which
+何	what
+曷	why
+奚	what, why
+胡	why
+安	where, how
+惡	how
+焉	where; final particle
+莫	none
+或	some; perhaps
+# Negatives
+不	not
+弗	not (it)
+毋	do not
+勿	do not
+未	not yet
+非	is not
+無	there is no
+否	not
+罔	not
+靡	not
+# Final and other particles
+也	judgement
+矣	change of state
+乎	question; preposition
+哉	exclamation
+耳	only, final
+已	final; stop
+歟	question
+與	and; with; question
+邪	question
+耶	question
+兮	poetic pause
+者	nominaliser
+所	nominaliser
+云	say; final
+蓋	probably; sentence-initial
+# Prepositions and conjunctions
+於	at, than
+于	at
+以	with, by means of
+自	from; self
+從	from, follow
+由	from, by
+因	because
+為	for; be
+及	and; reach
+暨	and
+並	together
+且	and, moreover; about to
+而	and, yet
+則	then
+即	then; namely
+乃	then; your
+遂	thereupon
+故	therefore
+然	so; but
+雖	although
+苟	if
+若	if; like; you
+如	if; like
+使	if; cause
+縱	even if
+抑	or
+況	how much more
+# Adverbs
+皆	all
+咸	all
+俱	all
+悉	all
+盡	all, exhaust
+亦	also
+又	again
+復	again
+更	further
+再	twice
+既	already
+嘗	once, ever
+曾	once, ever
+將	about to; take (disposal, later)
+方	just then
+始	only then
+終	finally
+竟	finally
+卒	finally
+必	must
+固	certainly
+誠	truly
+甚	very; what (later)
+頗	rather
+殊	very
+極	extremely
+最	most
+尤	especially
+益	more
+愈	more
+稍	slightly
+但	only
+只	only (later)
+獨	alone
+徒	merely
+唯	only
+惟	only
+猶	still; like
+尚	still
+豈	how could
+寧	rather
+殆	almost
+# Modals
+可	can
+能	can
+得	get; be able
+足	enough
+宜	should
+當	should; at
+須	must
+欲	wish
+敢	dare
+# Later markers
+便	then (later)
+卻	but (later)
+都	all (later)
+這	this (later)
+那	that (later)
+箇	measure word
+個	measure word
+了	completion (later)
+著	durative (later)
+底	possessive (later)
+的	possessive (later)
+們	plural (later)
+麼	question (later)
+被	passive
+把	disposal (later)

@@ -257,19 +257,83 @@ def subsample(pool: list[PoolPiece], budget: int, max_share: float, seed: int) -
     return chosen
 
 
-def build_eras(cfg: dict, corpus: Corpus, k: int, log=print) -> dict[str, dict]:
+def achievable(by_div: dict[str, int], share: float) -> int:
+    """Largest budget B an era can fill when no division may supply more than
+    ``share`` of B: the largest B with sum_d min(avail_d, share * B) >= B."""
+    total = sum(by_div.values())
+    if share >= 1:
+        return total
+    lo, hi = 0, total
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        # f(B) = sum_d min(a_d, share * B) - B is concave with f(0) = 0, so
+        # the feasible budgets form an interval and bisection is exact
+        if sum(min(a, mid * share) for a in by_div.values()) >= mid:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
+VARIANTS = ("main", "full", "no_liu")
+
+
+def apply_variant(cfg: dict, variant: str) -> dict:
+    """Robustness variants decided by Simon on 2 December 2026.
+
+    main:   equal training size for every era, three seeds (the main result).
+    full:   every era trains on all the text it can supply under the division
+            cap (sizes unequal), one seed.
+    no_liu: as main, but the Mid-Tang model is trained without 劉禹錫's
+            collection (KR4c0051), who was close to 韓愈 and 柳宗元.
+    """
+    import copy
+    if variant not in VARIANTS:
+        raise ValueError(f"unknown variant {variant!r}; choose from {VARIANTS}")
+    cfg = copy.deepcopy(cfg)
+    if variant == "full":
+        cfg["budget"]["equal"] = False
+        cfg["budget"]["seeds"] = cfg["budget"]["seeds"][:1]
+    if variant == "no_liu":
+        for era in cfg["era"]:
+            if era["name"] == "mid_tang":
+                era["include"] = [x for x in era.get("include", []) if x != "KR4c0051"]
+                era["exclude"] = list(era.get("exclude", [])) + ["KR4c0051"]
+    return cfg
+
+
+def eras_dir(data: Path, k: int, variant: str = "main") -> Path:
+    return data / "pilot" / f"k{k}" / ("eras" if variant == "main" else f"eras_{variant}")
+
+
+def build_eras(cfg: dict, corpus: Corpus, k: int, variant: str = "main", log=print) -> dict[str, dict]:
+    cfg = apply_variant(cfg, variant)
     cache = IndexCache(corpus.data, k, cfg["masking"]["cutoffs"])
     exclusions = load_exclusions(corpus.data)
     test_index = test_kgram_index(cfg, corpus) if cfg["leak"].get("mask_in_training", True) else None
+    share = cfg["budget"].get("max_share_per_division", 1.0)
     pools = {}
     for era in cfg["era"]:
         pools[era["name"]] = era_pool(cfg, era, corpus, cache, k, exclusions, test_index, log)
     avail = {name: sum(p.n for p in pool) for name, pool in pools.items()}
-    budget = cfg["budget"].get("chars_per_era") or min(avail.values() or [0])
-    if budget < cfg["budget"].get("min_chars_per_era", 0):
-        log(f"WARNING k={k}: training budget {budget:,} is below the minimum "
-            f"{cfg['budget']['min_chars_per_era']:,}; smallest era decides it: {avail}")
-    out_dir = corpus.data / "pilot" / f"k{k}" / "eras"
+    # What each era can actually supply under the division cap. Using raw
+    # availability here let Mid-Tang fall short of the shared budget (its 史部
+    # texts exceed half of it), so the eras were not equal in size.
+    reach = {}
+    for name, pool in pools.items():
+        by_div: dict[str, int] = defaultdict(int)
+        for p_ in pool:
+            by_div[p_.division] += p_.n
+        reach[name] = achievable(by_div, share)
+    budgets = {name: reach[name] for name in pools}
+    if cfg["budget"].get("equal", True):
+        b = cfg["budget"].get("chars_per_era") or min(reach.values() or [0])
+        budgets = {name: b for name in pools}
+        budget = b
+        if budget < cfg["budget"].get("min_chars_per_era", 0):
+            log(f"WARNING k={k}: training budget {budget:,} is below the minimum "
+                f"{cfg['budget']['min_chars_per_era']:,}; smallest era decides it: {reach}")
+    out_dir = eras_dir(corpus.data, k, variant)
     summary = {}
     for era in cfg["era"]:
         name = era["name"]
@@ -278,8 +342,9 @@ def build_eras(cfg: dict, corpus: Corpus, k: int, log=print) -> dict[str, dict]:
         for p in pool:
             by_div[p.division] += p.n
         used_per_seed = []
+        budget = budgets[name]
         for seed in cfg["budget"]["seeds"]:
-            chosen = subsample(pool, budget, cfg["budget"].get("max_share_per_division", 1.0), seed)
+            chosen = subsample(pool, budget, share, seed)
             d = out_dir / name
             d.mkdir(parents=True, exist_ok=True)
             n_used = 0
@@ -385,7 +450,8 @@ def leak_check(cfg: dict, data: Path, k_mask: int, write_exclusions: bool = Fals
     occur in (unmasked) training data. Returns the number of hits."""
     lk = cfg["leak"]["k"]
     base = data / "pilot" / f"k{k_mask}"
-    train_files = sorted((base / "eras").glob("*/seed*.txt"))
+    # every variant's training sets (eras, eras_full, eras_no_liu)
+    train_files = sorted(base.glob("eras*/*/seed*.txt"))
     if not train_files:
         raise FileNotFoundError(f"no training files under {base / 'eras'}: run pilot-build first")
     idx = KgramIndex(lk)

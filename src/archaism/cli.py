@@ -312,8 +312,10 @@ def cmd_pilot_build(args):
     cfg = load_config(Path(args.config))
     corpus = _corpus(args)
     for k in args.k or cfg["masking"]["k_values"]:
-        build_eras(cfg, corpus, k, log=p)
-        build_test(cfg, corpus, k, log=p)
+        for variant in args.variant:
+            build_eras(cfg, corpus, k, variant=variant, log=p)
+        if "main" in args.variant:
+            build_test(cfg, corpus, k, log=p)
 
 
 def cmd_leak_check(args):
@@ -336,6 +338,119 @@ def cmd_blind_pairs(args):
     pairs, key = draw_pairs(data, log=p)
     write_outputs(pairs, key, ROOT, data, log=p)
 
+
+
+# ---------------------------------------------------------------------------
+# Scoring (pilot-plan.md steps 2, 4, 5)
+
+def _fw(data):
+    from .score import load_function_words
+    return load_function_words(Path("config/function_words.txt"), _normalizer(data))
+
+
+def cmd_train_lms(args):
+    from .pilot import load_config
+    from .score import train_models
+    cfg = load_config(Path(args.config))
+    data, _, _ = _paths(args)
+    fw = _fw(data)
+    for k in args.k or cfg["masking"]["k_values"]:
+        for variant in args.variant:
+            train_models(data, k, fw, variant, workers=args.workers, log=p)
+
+
+def cmd_score(args):
+    from .pilot import load_config
+    from .score import score_all
+    cfg = load_config(Path(args.config))
+    data, _, _ = _paths(args)
+    fw = _fw(data)
+    eras = [e["name"] for e in cfg["era"]]
+    for k in args.k or cfg["masking"]["k_values"]:
+        for variant in args.variant:
+            # the robustness variants are trained at the default k only and
+            # score the default-k test set
+            out = score_all(data, k, eras, fw, variant, subset=args.subset, workers=args.workers, log=p)
+            p(f"-> {out}")
+
+
+def _results_dir(k, variant):
+    return Path("results") / f"k{k}_{variant}"
+
+
+def cmd_sanity(args):
+    from .dating import read_dates
+    from .pilot import load_config
+    from .results import chunk_table, load_scores, sanity_check, write_tsv
+    from .score import read_test
+    import numpy as np
+    cfg = load_config(Path(args.config))
+    data, _, meta = _paths(args)
+    k = args.k or cfg["masking"]["default_k"]
+    years = np.array([e["rep_year"] for e in cfg["era"]], float)
+    z = load_scores(data / "scores" / f"k{k}" / args.variant / f"surprisal_{args.subset}.npz")
+    rows = chunk_table(z, read_test(data, k), years, "full")
+    res = sanity_check(rows, cfg, read_dates(meta / "text_dates.jsonl"))
+    out = _results_dir(k, args.variant)
+    write_tsv(res["rows"], out / "sanity.tsv")
+    (out / "sanity.json").write_text(json.dumps({"spearman": res["spearman"], "passed": res["passed"]},
+                                                indent=1) + "\n", encoding="utf-8")
+    for r in res["rows"]:
+        p(f"{r['title']}: actual {r['actual_date']:.0f}, linguistic {r['linguistic_date']:.0f} "
+          f"(IQR {r['q25']:.0f} to {r['q75']:.0f}), {r['assigned_era']} (true {r['true_era']})"
+          f"{'' if r['era_ok'] else '  <-- WRONG ERA'}")
+    p(f"Spearman {res['spearman']:.3f}; sanity check {'PASSED' if res['passed'] else 'FAILED'}")
+    return 0 if res["passed"] else 1
+
+
+def cmd_results(args):
+    from .pilot import load_config
+    from .results import chunk_table, load_scores, piece_table, relative_gaps, write_tsv
+    from .score import CHANNELS, read_test
+    import numpy as np
+    cfg = load_config(Path(args.config))
+    data, _, _ = _paths(args)
+    gate = _results_dir(cfg["masking"]["default_k"], "main") / "sanity.json"
+    if not args.force and not (gate.exists() and json.loads(gate.read_text())["passed"]):
+        p(f"sanity check has not passed ({gate}); nothing else runs until it does (pilot-plan.md step 2)")
+        return 1
+    years = np.array([e["rep_year"] for e in cfg["era"]], float)
+    for k in args.k or cfg["masking"]["k_values"]:
+        for variant in args.variant:
+            z = load_scores(data / "scores" / f"k{k}" / variant / "surprisal_all.npz")
+            recs = read_test(data, k)
+            out = _results_dir(k, variant)
+            summary = {}
+            for ch in CHANNELS:
+                chunks = chunk_table(z, recs, years, ch)
+                pieces = piece_table(chunks)
+                write_tsv(chunks, out / f"chunks_{ch}.tsv")
+                write_tsv(pieces, out / f"pieces_{ch}.tsv")
+                g = relative_gaps(pieces)
+                write_tsv(g["rows"], out / f"gaps_{ch}.tsv")
+                summary[ch] = {"reference": g["reference"], "within_hanyu": g["within"],
+                               "gaps": {r["author"]: [round(r["gap"]), round(r["lo95"]), round(r["hi95"]), r["n_pieces"]]
+                                        for r in g["rows"]}}
+                p(f"k={k} {variant} {ch}: " + "; ".join(f"{r['author']} {r['gap']:+.0f} "
+                                                       f"[{r['lo95']:+.0f}, {r['hi95']:+.0f}]" for r in g["rows"]))
+            (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n",
+                                              encoding="utf-8")
+    return 0
+
+
+def cmd_blind(args):
+    from .pilot import load_config
+    from .results import blind_test
+    cfg = load_config(Path(args.config))
+    data, _, _ = _paths(args)
+    res = blind_test(data, cfg["masking"]["default_k"], log=p)
+    out = data / "pilot" / "blind" / "results.json"
+    out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    st = res["strata"]
+    p(f"blind test: {res['hits']} of {res['n']} correct (chance p = {res['p']:.4f}); famous "
+      f"{st['famous']['hits']}/{st['famous']['n']}, obscure {st['obscure']['hits']}/{st['obscure']['n']}; "
+      f"{'PASSED' if res['passed'] else 'FAILED'}. Per-pair results (reveal the key): {out}")
+    return 0
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="archaism", description=__doc__,
@@ -389,16 +504,43 @@ def main(argv=None):
                           ("pilot-build", cmd_pilot_build, "build era training sets and test set")]:
         s = sub.add_parser(name, help=hlp)
         s.add_argument("--k", type=int, nargs="*")
+        if name == "pilot-build":
+            s.add_argument("--variant", nargs="*", default=["main"],
+                           choices=["main", "full", "no_liu"],
+                           help="main = equal sizes (default); full = all available text; "
+                                "no_liu = Mid-Tang without 劉禹錫")
         s.set_defaults(fn=fn)
     sub.add_parser("blind-pairs", help="draw the blind pairwise test (fixed rule and seed)"
                    ).set_defaults(fn=cmd_blind_pairs)
+    s = sub.add_parser("train-lms", help="train KenLM era models (needs KENLM_BIN)")
+    s.add_argument("--k", type=int, nargs="*")
+    s.add_argument("--variant", nargs="*", default=["main"], choices=["main", "full", "no_liu"])
+    s.add_argument("--workers", type=int, default=4)
+    s.set_defaults(fn=cmd_train_lms)
+    s = sub.add_parser("score", help="surprisal of every test chunk under every model")
+    s.add_argument("--k", type=int, nargs="*")
+    s.add_argument("--variant", nargs="*", default=["main"], choices=["main", "full", "no_liu"])
+    s.add_argument("--subset", choices=["sanity", "all"], default="all")
+    s.add_argument("--workers", type=int, default=4)
+    s.set_defaults(fn=cmd_score)
+    s = sub.add_parser("sanity", help="sanity check on the held-out texts (must pass first)")
+    s.add_argument("--k", type=int)
+    s.add_argument("--variant", default="main")
+    s.add_argument("--subset", choices=["sanity", "all"], default="sanity")
+    s.set_defaults(fn=cmd_sanity)
+    s = sub.add_parser("results", help="linguistic dates, relative gaps, bootstrap")
+    s.add_argument("--k", type=int, nargs="*")
+    s.add_argument("--variant", nargs="*", default=["main"], choices=["main", "full", "no_liu"])
+    s.add_argument("--force", action="store_true", help="run even if the sanity check has not passed")
+    s.set_defaults(fn=cmd_results)
+    sub.add_parser("blind", help="score the blind pairwise test").set_defaults(fn=cmd_blind)
     s = sub.add_parser("leak-check", help="8-character leak check (pilot rule 3)")
     s.add_argument("--k", type=int, nargs="*")
     s.add_argument("--write-exclusions", action="store_true")
     s.set_defaults(fn=cmd_leak_check)
 
     args = ap.parse_args(argv)
-    args.fn(args)
+    sys.exit(args.fn(args) or 0)
 
 
 if __name__ == "__main__":

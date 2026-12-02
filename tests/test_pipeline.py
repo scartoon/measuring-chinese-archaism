@@ -264,3 +264,31 @@ def test_subsample_budget_and_cap():
         by_div[pp.division] = by_div.get(pp.division, 0) + sum(len(s) for s in pp.segments[:n])
     assert sum(by_div.values()) == 1000 and max(by_div.values()) <= 600
     assert subsample(pool, 1000, 0.6, seed=1) == chosen                # reproducible
+
+
+# --- scoring (added 2 December 2026) ---------------------------------------
+
+def test_achievable_budget_respects_division_cap():
+    from archaism.pilot import achievable
+    # one division of 842 and others totalling 484: with a 50% cap the era can
+    # supply at most 2 * 484 = 968
+    assert achievable({"KR2": 842, "KR1": 5, "KR3": 69, "KR4": 410}, 0.5) == 968
+    assert achievable({"KR2": 100, "KR3": 100}, 0.5) == 200
+    assert achievable({"KR2": 100}, 1.0) == 100
+
+
+def test_channels_and_weights():
+    import numpy as np
+    from archaism.score import era_weights, transform, unmasked_spans
+    fw = {"之", "也"}
+    assert transform("學之道也", "function", fw) == ["X", "之", "X", "也"]
+    assert transform("學之道也", "content", fw) == ["學", "F", "道", "F"]
+    assert unmasked_spans(10, [[2, 4], [7, 8]]) == [(0, 2), (4, 7), (8, 10)]
+    w = era_weights(np.array([[10.0, 11.0]]))      # one bit apart: 2/3 vs 1/3
+    assert abs(w[0, 0] - 2 / 3) < 1e-9
+
+
+def test_spearman_and_binomial():
+    from archaism.results import binom_tail, spearman
+    assert abs(spearman([1, 2, 3, 4], [10, 20, 30, 40]) - 1) < 1e-12
+    assert abs(binom_tail(18, 26) - 0.0378) < 0.0005
