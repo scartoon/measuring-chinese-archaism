@@ -1,0 +1,6 @@
+kr_id	title	n_chunks	actual_date	linguistic_date	q25	q75	true_era	assigned_era	era_ok
+KR1h0001	孟子(正文)	109	-300.0000	-200.0000	-200.0000	-200.0000	classical	classical	True
+KR3a0006	鹽鐵論	160	-73.0000	-200.0000	-200.0000	-200.0000	classical	classical	True
+KR3a0010	潛夫論	146	126.5000	-200.0000	-200.0000	-200.0000	eastern_han_jin	classical	True
+KR3j0014	顏氏家訓	104	571.0000	800.0000	570.6926	800.0000	nanbeichao	mid_tang	True
+KR3l0004	唐新語	208	813.0000	800.0000	800.0000	800.0000	mid_tang	mid_tang	True

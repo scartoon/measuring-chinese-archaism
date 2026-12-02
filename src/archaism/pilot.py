@@ -334,6 +334,14 @@ def build_eras(cfg: dict, corpus: Corpus, k: int, variant: str = "main", log=pri
             log(f"WARNING k={k}: training budget {budget:,} is below the minimum "
                 f"{cfg['budget']['min_chars_per_era']:,}; smallest era decides it: {reach}")
     out_dir = eras_dir(corpus.data, k, variant)
+    # drop training sets of eras no longer in the configuration (e.g. the
+    # Warring States and Western Han sets from before the 2 December merge)
+    import shutil
+    names = {e["name"] for e in cfg["era"]}
+    if out_dir.exists():
+        for d in out_dir.iterdir():
+            if d.is_dir() and d.name not in names:
+                shutil.rmtree(d)
     summary = {}
     for era in cfg["era"]:
         name = era["name"]
