@@ -330,6 +330,13 @@ def cmd_leak_check(args):
     p("leak check passed: no 8-character overlap between test and training text")
 
 
+def cmd_blind_pairs(args):
+    from .blind import draw_pairs, write_outputs
+    data, _, _ = _paths(args)
+    pairs, key = draw_pairs(data, log=p)
+    write_outputs(pairs, key, ROOT, data, log=p)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="archaism", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -383,6 +390,8 @@ def main(argv=None):
         s = sub.add_parser(name, help=hlp)
         s.add_argument("--k", type=int, nargs="*")
         s.set_defaults(fn=fn)
+    sub.add_parser("blind-pairs", help="draw the blind pairwise test (fixed rule and seed)"
+                   ).set_defaults(fn=cmd_blind_pairs)
     s = sub.add_parser("leak-check", help="8-character leak check (pilot rule 3)")
     s.add_argument("--k", type=int, nargs="*")
     s.add_argument("--write-exclusions", action="store_true")
