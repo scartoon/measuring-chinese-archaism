@@ -32,20 +32,14 @@ The Chinese-database pass (Baidu Scholar, Google Scholar, CNKI overseas, Wanfang
 - ~~The wording of 《答李翊書》~~: checked 30 November 2026 against the SBCK 朱文公校昌黎先生文集 卷十六 (Kanripo KR4c0044); both phrases are as quoted.
 - Kanripo service status: homepage reported down since 5 Feb 2026; API page has a June 2026 redesign notice. GitHub works either way.
 
-## Decisions to make before the pilot
+## Decisions made before the pilot (2 December 2026)
 
-Proposals for most of these are in [pilot-texts.md](pilot-texts.md) (30 November 2026); they wait on Simon.
+Simon accepted all proposals in [pilot-texts.md](pilot-texts.md) section 3: the text list as proposed (劉禹錫 stays in the Mid-Tang model, with one run without him); the 古文 movement list; Tier B texts may train era models; Warring States and Western Han merged into one classical era (budget 1.33 million characters, set by Mid-Tang); representative years −200, 200, 500, 800; leaked 8-character strings masked in training text only; 於/于 kept distinct; Claude draws the blind pairs by a fixed rule (src/archaism/blind.py); the blind test compares the Mid-Tang and classical models; equal training sizes for the main result plus a full-size check.
 
-- **The pilot text list**: test texts, era anchors, held-out sanity texts (proposed in pilot-texts.md).
-- Representative year for each era (proposed: −350, −100, 200, 500, 800).
-- The 古文 movement member list for leave-movement-out (proposed list in pilot-texts.md). Open question: does 劉禹錫 count as outside the movement?
-- **Whether Tier B texts may train era models** if wholly inside the era window (proposed: yes).
-- **Training budget**: accept about 650,000 characters per era, admit composite Warring States texts, or drop the Warring States era (pilot-texts.md, section 3).
-- **Leak-check handling**: mask shared 8-character strings in training text (proposed), or drop whole training pieces.
-- **於/于 kept distinct** in normalisation, against the report's example (see data-sources.md, counting rule 2).
-- The final 虛詞 list for the function-word channel.
-- Who chooses the blind-test pairs (Dar is the obvious candidate) and the famous/obscure split.
-- Whether excavated texts join the pilot or wait for scale-up. (Buddhist translations are now in the proposed era anchors, from Kanripo's Taisho texts rather than CBETA directly.)
+Still open:
+
+- The final 虛詞 list for the function-word channel (a first list is fixed in code before scoring; see pilot-plan.md implementation notes).
+- Whether excavated texts join the pilot or wait for scale-up.
 
 ## Possible follow-ups (after the pilot)
 

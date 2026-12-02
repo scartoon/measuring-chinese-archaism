@@ -1,9 +1,9 @@
-# Tang pilot configuration. PROPOSAL, 30 November 2026: every list below is a
-# proposal for Simon to correct (see docs/pilot-texts.md for the reasoning).
+# Tang pilot configuration. Proposed 30 November 2026, accepted by Simon on
+# 2 December 2026 (see docs/pilot-texts.md for the reasoning and decisions).
 # Once scoring starts (pilot-plan.md step 4) this file is frozen except to
 # record results; change it by commit, never silently.
 
-version = "0.1-proposal"
+version = "1.0"
 
 [paths]
 data = "data"                       # git-ignored

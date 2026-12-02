@@ -1,6 +1,6 @@
-# Pilot text list (PROPOSAL)
+# Pilot text list
 
-Status: **proposal for Simon to correct**, 30 November 2026. Nothing here is fixed until Simon signs it off. The machine-readable version is [`config/pilot.toml`](../config/pilot.toml); change both together. Once scoring starts (pilot-plan.md step 4) the list is frozen except to record results.
+Status: **accepted by Simon on 2 December 2026** (proposed 30 November). The list is now fixed. The machine-readable version is [`config/pilot.toml`](../config/pilot.toml); change both together. Once scoring starts (pilot-plan.md step 4) the list is frozen except to record results.
 
 The design agreed in the project chat on 30 November: **the data side is wide, the test side is narrow.** Era models learn from as much dated material as each era has, including non-archaizing writing (筆記, Buddhist translations, administrative and legal texts, histories), so that a Tang text is judged against how people actually wrote in an era and not only against its canonical style. The texts being tested stay few and clean, because each one has to be securely dated, stripped of quotation and leak-checked.
 
@@ -40,16 +40,20 @@ Why these. Non-archaizing material anchors each era: the Buddhist translations a
 
 **The 古文 movement list** (fixed before scoring, pilot rule 7), whose works never train the Mid-Tang model: 蕭穎士, 李華, 元結, 賈至, 獨孤及, 梁肅, 柳冕 (precursors); 韓愈, 柳宗元 (core); 李翱, 皇甫湜, 李漢, 樊宗師, 沈亞之, 孫樵, 劉蛻, 歐陽詹, 李觀 (followers).
 
-## 3. Decisions only Simon can make
+## 3. Decisions (all settled 2 December 2026)
 
-1. **Correct the lists above.** In particular: is 劉禹錫 a fair "contemporary outside the movement"? He was 柳宗元's closest friend and corresponded with 韓愈. Proposed: keep him in the Mid-Tang model and say so; the alternative is to add him to the movement list.
+1. **The lists above are accepted as proposed.** 劉禹錫 (柳宗元's closest friend, who corresponded with 韓愈) stays in the Mid-Tang model, and one robustness run trains the Mid-Tang model without him (KR4c0051).
 2. ~~Who picks the blind pairs.~~ **Decided 2 December 2026:** Claude picks them. Because the person picking also runs the models, the pairs were drawn by a mechanical rule with a fixed seed (src/archaism/blind.py) before any model was trained, and committed as hashes (pilot/blind_test.sha256). 26 pairs: 11 famous, 15 obscure; pass bar 18 of 26 (chance 3.8%).
-3. **Admit Tier B texts to era models** (proposed: yes). The scoping report allowed Tier A only. Without Tier B there are no Buddhist translations in any era (translators are dated by dynasty, not life dates) and no undated 筆記, which is exactly the non-archaizing material the wide design wants. Tier B texts still have to fall wholly inside the era window.
-4. **Representative years** for the weighted linguistic date (column above).
+3. **Tier B texts may train era models: decided yes, 2 December 2026.** The scoping report allowed Tier A only. Without Tier B there are no Buddhist translations in any era (translators are dated by dynasty, not life dates) and no undated 筆記, which is exactly the non-archaizing material the wide design wants. Tier B texts still have to fall wholly inside the era window.
+4. **Representative years** for the weighted linguistic date: −200, 200, 500, 800 as in the column above (decided 2 December 2026).
+6. **于 and 於 stay distinct** (not merged by the variant table), decided 2 December 2026.
+7. **Leaked 8-character strings are masked in the training text only**, never in the test passages, decided 2 December 2026.
+8. **The blind test compares the Mid-Tang model with the classical model** (the archaizer is the passage the Mid-Tang model finds more surprising relative to the classical one), decided 2 December 2026.
+9. **Equal training sizes for the main result**, plus one robustness run with each era model trained on all its available text, decided 2 December 2026.
 5. ~~Accept a smaller training budget.~~ **Superseded 2 December 2026** by merging Warring States and Western Han: the classical era now has 2.1 million characters, and the budget (1.33 million) is set by the Mid-Tang era. Original note: **Accept a smaller training budget.** The report hoped for 1.5 to 2 million characters per era. The Warring States era cannot supply that once disputed and composite texts (莊子, 管子, 戰國策, 周禮) are excluded: on the pilot sample it gave about 430,000 characters, and on all of Kanripo about 650,000 (see [pipeline.md](pipeline.md)). Options: (a) accept the smaller equal budget for all eras; (b) admit the composite texts to the Warring States model as Tier B and say so; (c) drop the Warring States model from the pilot and start at Western Han. Proposed: (a) for the pilot, (b) as a robustness check. The Mid-Tang era is also thin (1.3 million characters from 22 texts before CBDB linking).
 
 ## 4. Things that could bias the comparison, and what is done about them
 
 - **Edition orthography.** Most test texts are SBCK and most Han anchors are 四庫. The two traditions write the same word with different glyphs (旣/既, 爲/為, 巳 for 已, 丗 for 世), and an n-gram model would read that as a date signal. A versioned variant table and merge classes ([config/variants.tsv](../config/variants.tsv), [config/merge_classes.tsv](../config/merge_classes.tsv)) normalise them, and `archaism orthography-report` lists remaining characters whose frequency differs sharply between witnesses. **The table is a first version and must be extended before scoring**; this is the most important cleaning task left.
 - **李商隱 from 四庫.** His text comes from another edition than his group's other members. Report 李商隱 separately.
-- **Official formulae.** Tang 表狀 share long official titles and formulae with Tang administrative texts (同中書門下平章事, 上柱國賜紫金魚袋, 建中元年正月五日制). The leak check found about 2,000 such 8-character overlaps on the pilot sample. Proposed: mask exactly the overlapping strings in the training text, which removes about 1% of it and leaves the test passages untouched (config `leak.mask_in_training`). See [pipeline.md](pipeline.md).
+- **Official formulae.** Tang 表狀 share long official titles and formulae with Tang administrative texts (同中書門下平章事, 上柱國賜紫金魚袋, 建中元年正月五日制). The leak check found about 2,000 such 8-character overlaps on the pilot sample. Decided (2 December 2026): mask exactly the overlapping strings in the training text, which removes about 1% of it and leaves the test passages untouched (config `leak.mask_in_training`). See [pipeline.md](pipeline.md).
