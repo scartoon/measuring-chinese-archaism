@@ -123,9 +123,15 @@ def movement_text_ids(corpus: Corpus, members: list[str]) -> set[str]:
     return {kid for kid, e in corpus.catalog.items() if any(p.name in m for p in e.primary_authors)}
 
 
+def heldouts(era: dict) -> list[str]:
+    """An era's held-out sanity texts (``heldout`` may be one id or a list)."""
+    h = era.get("heldout") or []
+    return [h] if isinstance(h, str) else list(h)
+
+
 def test_ids(cfg: dict) -> set[str]:
     ids = {t["kr_id"] for t in cfg["test"]["text"]}
-    ids |= {e["heldout"] for e in cfg["era"] if e.get("heldout")}
+    ids |= {h for e in cfg["era"] for h in heldouts(e)}
     return ids
 
 
@@ -333,8 +339,8 @@ def build_test(cfg: dict, corpus: Corpus, k: int, log=print) -> Path:
     shared = set(tc["genres"])
     items = [dict(t, role="target") for t in tc["text"]]
     for era in cfg["era"]:
-        if era.get("heldout"):
-            items.append({"kr_id": era["heldout"], "author": "", "group": f"sanity:{era['name']}",
+        for h in heldouts(era):
+            items.append({"kr_id": h, "author": "", "group": f"sanity:{era['name']}",
                           "role": "sanity", "era": era["name"]})
     out = corpus.data / "pilot" / f"k{k}" / "test.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)

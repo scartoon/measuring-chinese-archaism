@@ -47,6 +47,10 @@ Proposals for most of these are in [pilot-texts.md](pilot-texts.md) (30 November
 - Who chooses the blind-test pairs (Dar is the obvious candidate) and the famous/obscure split.
 - Whether excavated texts join the pilot or wait for scale-up. (Buddhist translations are now in the proposed era anchors, from Kanripo's Taisho texts rather than CBETA directly.)
 
+## Possible follow-ups (after the pilot)
+
+- **Split the classical era.** The pilot merges Warring States and Western Han into one classical era (Simon, 2 December 2026). But 左傳-type and 史記/漢書-type prose differ a lot, and the schools claimed different models (韓愈's 「三代兩漢之書」, the Ming Archaists' 「文必秦漢」). Finer models, for example 左傳/國語-type versus 史記/漢書-type, could test which ancient model each school was actually imitating. Needs enough text per sub-era; revisit once the pilot shows a signal.
+
 ## Data work still to do
 
 - **Extend the glyph-variant table** before scoring (config/variants.tsv is version 0). Use `archaism orthography-report` and Unihan's kZVariant/kCompatibilityVariant data. This matters most: edition orthography could otherwise pass for a date signal.

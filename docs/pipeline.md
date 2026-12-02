@@ -93,12 +93,14 @@ Characters available per era after masking, before equalising:
 
 | Era | Texts | Characters | Note |
 |---|---|---|---|
-| Warring States | 12 | 648,000 | Sets the budget for every era |
+| Warring States | 12 | 648,000 | Set the budget for every era (superseded, see below) |
 | Western Han | 12 | 933,000 | |
 | Eastern Han to Jin | 474 | 13.6 million | 10.7 million of it Buddhist translations, so the half-share cap matters |
 | Southern and Northern Dynasties | 190 | 7.3 million | |
 | Mid-Tang contemporaries | 22 | 1.3 million | Thin: without CBDB only texts with catalog dates inside 750–850 qualify. CBDB linking should add more |
 
 So the equal budget at full scale is about 650,000 characters per era, set by the Warring States (the Warring States draw reached 567,000 because its 子部 texts hit the half-share cap). Masking removed only 1 to 2.4% of each test author's text at k = 8 (韓愈 1.1%, 柳宗元 2.0%, 陸贄 2.4%). Without CBDB the test texts are dated by dynasty and masked only against texts before 618, so these figures will rise somewhat once CBDB dates move the cut-off to 780.
+
+**After merging Warring States and Western Han (2 December 2026).** The classical era (−475 to 8) has 36 texts and 2.1 million characters. Why Warring States alone was small: nothing was lost to editions or masking (左傳 keeps 165,000 of its 170,000 characters, and masking removed 1 to 3% of each text). The era was small because most pre-Qin texts are composite and were Tier C (莊子, 老子, 禮記, 公羊, 穀梁, 戰國策), and the catalog dates 管子 and 晏子春秋 by their legendary authors (管仲 d. −645, 晏嬰 d. −500), which put them before the window. With the wider window those composite texts fall inside it and are now Tier B, and 管子 and 晏子春秋 have hand dates (config/date_overrides.tsv). Three plain-text classics (儀禮, 公羊傳, 爾雅 正文) have no public Kanripo repository. The budget is now 1.33 million characters per era, set by Mid-Tang (22 texts); Mid-Tang's own draw reaches 1.15 million because 通典 hits the half-share cap. The leak check still passes and the blind-test passages are unchanged.
 
 Test chunks in the five shared genres, by author: 韓愈 330, 柳宗元 404, 獨孤及 196, 陸贄 248, 權德輿 471, 李商隱 126, 白居易 244, 元稹 176.

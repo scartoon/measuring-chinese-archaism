@@ -1,5 +1,7 @@
 # Hand date rules for texts the catalog cannot date (plain-text classics with
-# no listed author, composite works). Conventional ranges written from general
+# no listed author, composite works) or dates wrongly (traditional attributions
+# to legendary authors). Tier changes of 2 December 2026 follow the merged
+# classical era: composite texts inside -475..8 became B. Conventional ranges written from general
 # knowledge on 2026-11-30: VERIFY against a standard reference before any
 # result depends on them. Tier B = may anchor an era model if its whole range
 # lies inside the era; tier C = never trains, but still counts as an earlier
@@ -11,16 +13,21 @@ KR1b0001	-1000	-300	C	尚書 正文: held out entirely (pilot rule 2); range cov
 KR1c0001	-1000	-600	C	毛詩 正文
 KR1d0001	-400	-100	C	周禮 正文: date disputed
 KR1d0025	-500	-200	C	儀禮 正文
-KR1d0052	-400	-50	C	禮記 正文: compiled in Han
+KR1d0052	-400	-50	B	禮記 正文: compiled in Han
 KR1e0001	-400	-300	B	春秋左傳 正文
-KR1e0005	-300	-130	C	公羊傳 正文: written down in Han
-KR1e0008	-300	-50	C	穀梁傳 正文
-KR1f0001	-400	-200	C	孝經 正文
+KR1e0005	-300	-130	B	公羊傳 正文: written down in Han
+KR1e0008	-300	-50	B	穀梁傳 正文
+KR1f0001	-400	-200	B	孝經 正文
 KR1h0001	-320	-280	B	孟子 正文
 KR1h0004	-479	-350	B	論語 正文: composite
 KR1j0001	-300	-100	C	爾雅 正文
 KR4a0001	-300	150	C	楚辭: anthology
-KR5c0126	-350	-150	C	莊子: composite (inner chapters would be B if split out)
-KR5c0057	-500	-250	C	老子
+KR5c0126	-350	-150	B	莊子: composite (inner chapters would be B if split out)
+KR5c0057	-500	-250	B	老子
 KR2e0001	-450	-300	B	國語
-KR2e0003	-300	-6	C	戰國策: compiled by 劉向
+KR2e0003	-300	-6	B	戰國策: compiled by 劉向
+KR3c0001	-400	-100	B	管子: compiled Warring States to Han; the catalog's 管仲 (d. -645) is a traditional attribution
+KR2g0003	-400	-200	B	晏子春秋: Warring States compilation; the catalog's 晏嬰 (d. -500) is a traditional attribution
+KR3b0005	-400	-300	B	司馬法: Warring States; attributed to 司馬穰苴
+KR3j0007	-300	-250	B	公孫龍子: transmitted text, dating debated
+KR5c0045	-500	-250	C	道德真經 (道藏 witness of 老子): duplicate of KR5c0057, kept out

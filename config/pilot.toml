@@ -50,24 +50,20 @@ mask_in_training = true
 # it is not fixed in the report and is PROPOSED here.
 
 [[era]]
-name = "warring_states"
+# Warring States and Western Han merged into one classical era (Simon,
+# 2 December 2026: "one continuous classical period"). Composite texts whose
+# composition falls inside this window (莊子, 禮記, 戰國策 ...) are tier B in
+# config/date_overrides.tsv and so can train it. 詩經, 尚書 and 周易 begin
+# before the window and stay out.
+name = "classical"
 lo = -475
-hi = -221
-rep_year = -350
-allow_tier_b = true
-include = ["KR1h0004", "KR1e0001", "KR3a0002", "KR3c0005", "KR2e0001"]  # 論語, 左傳, 荀子, 韓非子, 國語
-exclude = []
-heldout = "KR1h0001"               # 孟子 正文, sanity check (step 2)
-
-[[era]]
-name = "western_han"
-lo = -206
 hi = 8
-rep_year = -100
+rep_year = -200
 allow_tier_b = true
-include = ["KR2a0001", "KR3a0005", "KR3j0010", "KR3a0007", "KR3a0008"]  # 史記, 新書, 淮南子, 說苑, 新序
+include = ["KR1h0004", "KR1e0001", "KR3a0002", "KR3c0005", "KR2e0001",   # 論語, 左傳, 荀子, 韓非子, 國語
+           "KR2a0001", "KR3a0005", "KR3j0010", "KR3a0007", "KR3a0008"]   # 史記, 新書, 淮南子, 說苑, 新序
 exclude = []
-heldout = "KR3a0006"               # 鹽鐵論
+heldout = ["KR1h0001", "KR3a0006"]  # 孟子 正文 and 鹽鐵論, sanity check (step 2)
 
 [[era]]
 name = "eastern_han_jin"

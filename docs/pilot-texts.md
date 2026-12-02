@@ -23,7 +23,7 @@ All Kanripo IDs below were checked against KR-Catalog on 30 November 2026. "SBCK
 
 **Genres compared:** 書, 序, 記, 碑誌, 表狀 (pilot-plan.md step 3). On the pilot sample the genre tagger finds, for example, 韓愈: 49 書, 34 序, 7 記, 69 碑誌, 47 表狀; 柳宗元: 58 書, 57 序, 39 記, 51 碑誌, 77 表狀. 陸贄 has almost nothing outside 表狀 and 制誥, so he contributes to the 表狀 comparison only.
 
-**Sanity-check texts** (pilot-plan.md step 2), one per era, also held out: 孟子 (KR1h0001), 鹽鐵論 (KR3a0006), 潛夫論 (KR3a0010), 顏氏家訓 (KR3j0014), 大唐新語 (KR3l0004).
+**Sanity-check texts** (pilot-plan.md step 2), also held out: 孟子 (KR1h0001) and 鹽鐵論 (KR3a0006) for the classical era, 潛夫論 (KR3a0010), 顏氏家訓 (KR3j0014), 大唐新語 (KR3l0004).
 
 ## 2. Era models (wide)
 
@@ -31,8 +31,7 @@ Each era trains on every Tier A text whose whole date range falls inside the era
 
 | Era | Window | Rep. year (proposed) | Named anchors, beyond the automatic selection |
 |---|---|---|---|
-| Warring States | −475 to −221 | −350 | 論語, 左傳, 荀子, 韓非子, 國語 |
-| Western Han | −206 to 8 | −100 | 史記, 新書 (賈誼), 淮南子, 說苑, 新序 |
+| Classical (Warring States and Western Han, merged 2 December 2026 at Simon's decision) | −475 to 8 | −200 | 論語, 左傳, 荀子, 韓非子, 國語, 史記, 新書 (賈誼), 淮南子, 說苑, 新序; plus composite texts now dated inside the window (莊子, 老子, 禮記, 公羊, 穀梁, 孝經, 戰國策, 管子, 晏子春秋) |
 | Eastern Han to Jin | 25 to 420 | 200 | 漢書, 論衡, 三國志, 風俗通義; Eastern Han Buddhist translations 道行般若經 (支婁迦讖), 安般守意經 (安世高), 修行本起經, 中本起經 |
 | Southern and Northern Dynasties | 420 to 589 | 500 | 世說新語, 洛陽伽藍記, 齊民要術, 水經注, 高僧傳 |
 | Mid-Tang contemporaries | 750 to 850 | 800 | 通典 (杜佑, administrative), 元和郡縣志 (李吉甫), 封氏聞見記, 次柳氏舊聞, 劉賓客嘉話錄 (筆記), 會昌一品集 (李德裕), 劉賓客文集 (劉禹錫) |
@@ -44,10 +43,10 @@ Why these. Non-archaizing material anchors each era: the Buddhist translations a
 ## 3. Decisions only Simon can make
 
 1. **Correct the lists above.** In particular: is 劉禹錫 a fair "contemporary outside the movement"? He was 柳宗元's closest friend and corresponded with 韓愈. Proposed: keep him in the Mid-Tang model and say so; the alternative is to add him to the movement list.
-2. **Who picks the blind pairs.** Dar is the obvious candidate: he has not seen the models and the test was his idea. He needs only `data/pilot/k8/test.jsonl` (or a readable export of it) and the rules in pilot-plan.md.
+2. ~~Who picks the blind pairs.~~ **Decided 2 December 2026:** Claude picks them. Because the person picking also runs the models, the pairs were drawn by a mechanical rule with a fixed seed (src/archaism/blind.py) before any model was trained, and committed as hashes (pilot/blind_test.sha256). 26 pairs: 11 famous, 15 obscure; pass bar 18 of 26 (chance 3.8%).
 3. **Admit Tier B texts to era models** (proposed: yes). The scoping report allowed Tier A only. Without Tier B there are no Buddhist translations in any era (translators are dated by dynasty, not life dates) and no undated 筆記, which is exactly the non-archaizing material the wide design wants. Tier B texts still have to fall wholly inside the era window.
 4. **Representative years** for the weighted linguistic date (column above).
-5. **Accept a smaller training budget.** The report hoped for 1.5 to 2 million characters per era. The Warring States era cannot supply that once disputed and composite texts (莊子, 管子, 戰國策, 周禮) are excluded: on the pilot sample it gave about 430,000 characters, and on all of Kanripo about 650,000 (see [pipeline.md](pipeline.md)). Options: (a) accept the smaller equal budget for all eras; (b) admit the composite texts to the Warring States model as Tier B and say so; (c) drop the Warring States model from the pilot and start at Western Han. Proposed: (a) for the pilot, (b) as a robustness check. The Mid-Tang era is also thin (1.3 million characters from 22 texts before CBDB linking).
+5. ~~Accept a smaller training budget.~~ **Superseded 2 December 2026** by merging Warring States and Western Han: the classical era now has 2.1 million characters, and the budget (1.33 million) is set by the Mid-Tang era. Original note: **Accept a smaller training budget.** The report hoped for 1.5 to 2 million characters per era. The Warring States era cannot supply that once disputed and composite texts (莊子, 管子, 戰國策, 周禮) are excluded: on the pilot sample it gave about 430,000 characters, and on all of Kanripo about 650,000 (see [pipeline.md](pipeline.md)). Options: (a) accept the smaller equal budget for all eras; (b) admit the composite texts to the Warring States model as Tier B and say so; (c) drop the Warring States model from the pilot and start at Western Han. Proposed: (a) for the pilot, (b) as a robustness check. The Mid-Tang era is also thin (1.3 million characters from 22 texts before CBDB linking).
 
 ## 4. Things that could bias the comparison, and what is done about them
 

@@ -91,8 +91,8 @@ def _pilot_ids(cfg) -> list[str]:
     ids = {t["kr_id"] for t in cfg["test"]["text"]}
     for e in cfg["era"]:
         ids |= set(e.get("include", []))
-        if e.get("heldout"):
-            ids.add(e["heldout"])
+        from .pilot import heldouts
+        ids |= set(heldouts(e))
     return sorted(ids)
 
 
