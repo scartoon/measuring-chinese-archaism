@@ -9,6 +9,10 @@ Written for an Apple Silicon Mac with Homebrew. The KenLM build on macOS has not
 1. **Fresh authors.** `config/confirmatory.toml` adds 李翱 and 皇甫湜 as never-scored test authors (criterion 6′), as you decided on 5 December 2026. Do not look at their scores before the whole run has finished.
 2. **Budget.** About 2 to 3 hours of mostly unattended time, around 15 GB of free disk, and as much RAM as you can spare (the masking indexes in step 8 are the memory peak; the cloud run used under 4 GB at k = 8 and builds one set per k). Keep the Mac plugged in, and stop it sleeping: run the script under `caffeinate -i`.
 
+## Dry run in the cloud (5 December 2026)
+
+To catch configuration errors before your run, the k = 8 build was run in the cloud with `config/confirmatory.toml` and variant table version 1, but without CBDB (so catalog dates and the old 618 cut-off): the test set builds, the fresh authors contribute 111 chunks in the five shared genres (李翱 77, 皇甫湜 34), the equal budget is 969,080 characters, and the leak check passes. No model was trained and nothing was scored.
+
 ## 1. Repository and Python
 
 If you already have a checkout (for example in `~/ai-research/measuring-chinese-archaism`), `cd` into it and `git pull` instead of cloning.
