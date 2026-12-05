@@ -22,8 +22,8 @@ pytest -q                      # 19 tests, under a second, no network needed
 | 2 | `archaism catalog` | Parse the catalog into `data/meta/catalog.jsonl` (10,148 texts) | Seconds |
 | 3 | `archaism fetch --all --pinned --workers 16` | Fetch every Kanripo text at the pinned commit. Resumable: rerun after a network failure and it continues. Without `--pinned` it takes the current head of the preferred witness and updates the manifest | About 30 minutes, several GB (see the trial run below) |
 | 4 | `archaism clean --all --workers 8` | Strip notes and markup, normalise characters, split into pieces: `data/clean/<KR_ID>.jsonl` | Minutes, CPU-bound |
-| 5 | `archaism cbdb-download --url … --sha256 …` | CBDB SQLite. Read the licence note below before choosing the release | Minutes, about 1 GB |
-| 6 | `archaism link-cbdb` | Link every catalog author and translator to CBDB: `data/meta/cbdb_links.jsonl` | Minutes |
+| 5 | `archaism cbdb-download --url https://huggingface.co/datasets/cbdb/cbdb-sqlite/resolve/main/history/cbdb_202605/cbdb_20260530.zip --sha256 0bffe3bf07b373c277fab4c47bced23e71613f1abea19d6c9f6a76474f2b909e` (the pinned release, see data-sources.md) | CBDB SQLite. Read the licence note below before choosing the release | Minutes, about 1 GB |
+| 6 | `archaism link-cbdb` (needs steps 1 and 2 first) | Link every catalog author and translator to CBDB: `data/meta/cbdb_links.jsonl` | 2 minutes |
 | 7 | `archaism dates` | Date range, tier and flags for every text: `data/meta/text_dates.jsonl` and a readable `dating_report.tsv` | Seconds |
 | 8 | `archaism pilot-index` | Build the quotation-masking reference indexes | Memory-heavy; see below |
 | 9 | `archaism pilot-build` | Era training sets and the test set, for k = 12, 8 and 6 | Minutes |
@@ -115,3 +115,15 @@ So the equal budget at full scale is about 650,000 characters per era, set by th
 **After merging Warring States and Western Han (2 December 2026).** The classical era (−475 to 8) has 36 texts and 2.1 million characters. Why Warring States alone was small: nothing was lost to editions or masking (左傳 keeps 165,000 of its 170,000 characters, and masking removed 1 to 3% of each text). The era was small because most pre-Qin texts are composite and were Tier C (莊子, 老子, 禮記, 公羊, 穀梁, 戰國策), and the catalog dates 管子 and 晏子春秋 by their legendary authors (管仲 d. −645, 晏嬰 d. −500), which put them before the window. With the wider window those composite texts fall inside it and are now Tier B, and 管子 and 晏子春秋 have hand dates (config/date_overrides.tsv). Three plain-text classics (儀禮, 公羊傳, 爾雅 正文) have no public Kanripo repository. The budget is now 1.33 million characters per era, set by Mid-Tang (22 texts); Mid-Tang's own draw reaches 1.15 million because 通典 hits the half-share cap. The leak check still passes and the blind-test passages are unchanged.
 
 Test chunks in the five shared genres, by author: 韓愈 330, 柳宗元 404, 獨孤及 196, 陸贄 248, 權德輿 471, 李商隱 126, 白居易 244, 元稹 176.
+
+## First CBDB run, on Simon's Mac, 5 December 2026
+
+CBDB build of 30 May 2026 (see data-sources.md). Steps 1, 2, 5, 6 and 7 only; no texts were needed.
+
+**Match rate.** 2,960 distinct authors and translators: 1,984 matched (67%), 2 settled by hand in `config/person_overrides.tsv`, 140 ambiguous, 834 with no CBDB candidate. By division: 經 85%, 史 77%, 子 70%, 集 91%, Buddhist canon 15% (most translators are not in CBDB, so Buddhist translations stay dynasty-dated, Tier B). 322 matched persons have no year at all in CBDB. Texts dated: Tier A 2,082, Tier B 3,371, Tier C 4,695.
+
+**Pilot texts.** All eight test authors are now Tier A on CBDB dates: 韓愈 768–825, 柳宗元 773–819, 獨孤及 725–777, 陸贄 754–805, 權德輿 761–818, 李商隱 813–858, 白居易 772–846, 元稹 779–831 (via an override, because the catalog spells him 元禛). 李肇 and 趙璘 stay Tier B (CBDB gives only a death year or floruit). 65 texts (42 Tier A, 23 Tier B) now lie wholly inside the Mid-Tang window 750–850, against 22 before CBDB.
+
+**Catalog against CBDB.** 137 texts carry `catalog_cbdb_mismatch`. Among pilot texts: 柳宗元 (catalog 733, CBDB 773), 獨孤及 (catalog 715–767, CBDB 725–777) and 司馬遷 (catalog born −145, CBDB −135). Most large disagreements elsewhere are catalog errors (李攀龍 born "1414" for 1514; 葉顒 given the Song namesake's dates), but not all: CBDB has 李賀 as 805–831 and 顏之推 dying in 579, and links 疑耀 to a 張萱 of 1459–1527 where the catalog has 1558–1641.
+
+**Two linking bugs fixed.** (1) A CBDB person with no dates and dynasty 未詳 passed the dynasty filter, so 陳壽, 王充, 揚雄, 王逸, 崔鴻 and 姚最 were "matched" to anonymous namesakes with no dates, which also threw away the catalog's dates. Such a person now counts only with a CBDB text link. (2) A lone candidate was accepted whatever its dates: 托克托 (the historian 脫脫, 1314–1355) was matched to a different 脫脫 who died in 1307. Now, if the winner's life dates differ from the catalog's by more than 10 years and no CBDB text link confirms the person, the link is left ambiguous for a person to settle. This catches 托克托, 葛洪, 顏之推 and 李賀; 柳宗元 is unaffected because CBDB links him to his collection.

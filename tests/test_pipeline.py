@@ -119,11 +119,13 @@ def cbdb(tmp_path):
         CREATE TABLE ALTNAME_DATA (c_personid INTEGER, c_alt_name_chn TEXT);
         CREATE TABLE BIOG_TEXT_DATA (c_textid INTEGER, c_personid INTEGER);
         CREATE TABLE TEXT_CODES (c_textid INTEGER, c_title_chn TEXT);
-        INSERT INTO DYNASTIES VALUES (6, '唐', 618, 907), (15, '宋', 960, 1279);
+        INSERT INTO DYNASTIES VALUES (0, '未詳', 0, 0), (6, '唐', 618, 907), (15, '宋', 960, 1279);
         INSERT INTO BIOG_MAIN VALUES (3874, '柳宗元', 773, 819, 812, 6, 0, 0);
         INSERT INTO BIOG_MAIN VALUES (9001, '王某', 0, 0, 800, 6, 0, 0);
         INSERT INTO BIOG_MAIN VALUES (9002, '王某', 0, 0, 820, 6, 0, 0);
         INSERT INTO BIOG_MAIN VALUES (9003, '王某', 1100, 1160, 1140, 15, 0, 0);
+        INSERT INTO BIOG_MAIN VALUES (9101, '陳某', 0, 0, 0, 0, 0, 0);
+        INSERT INTO BIOG_MAIN VALUES (9201, '李某', 805, 831, 805, 6, 0, 0);
         INSERT INTO ALTNAME_DATA VALUES (3874, '柳子厚');
         INSERT INTO TEXT_CODES VALUES (1, '王某文集');
         INSERT INTO BIOG_TEXT_DATA VALUES (1, 9002);
@@ -145,6 +147,19 @@ def test_link_disambiguates_by_text_and_dynasty(cbdb):
     assert l.status == "matched" and l.personid == 9002
     l2 = link_person(cbdb, "王某", (618, 907), "唐", title="別的書")
     assert l2.status == "ambiguous" and len(l2.candidates) == 2
+
+
+def test_link_guards_against_wrong_person(cbdb):
+    # undated person of unknown dynasty: no basis for a match
+    assert link_person(cbdb, "陳某", (265, 420), "晉").status == "none"
+    # sole candidate, but 15 years off the catalog dates and no text link
+    l = link_person(cbdb, "李某", (618, 907), "唐", cat_birth=790, cat_death=816)
+    assert l.status == "ambiguous" and l.personid is None and "15 years" in l.note
+    # a 40-year gap with no text link also needs a person, even when (as for
+    # 柳宗元, whose catalog birth year 733 is a typo) CBDB is in fact right;
+    # in the real CBDB a text link to his collection settles it
+    assert link_person(cbdb, "柳宗元", (618, 907), "唐", cat_birth=733,
+                       cat_death=819).status == "ambiguous"
 
 
 # -- cleaning ----------------------------------------------------------------
