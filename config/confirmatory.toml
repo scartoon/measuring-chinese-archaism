@@ -1,9 +1,8 @@
 # Confirmatory-run configuration, fixed 5 December 2026 (docs/archaism-index.md,
 # docs/confirmatory-run.md). Identical to config/pilot.toml except for this
 # header and the two fresh test texts at the end (李翱, 皇甫湜), which are
-# movement members, so they never train any era model. They are proposed and
-# await Simon's decision; if he declines, delete the last two [[test.text]]
-# blocks and criterion 6' is simply not computed. Not run in the cloud.
+# movement members, so they never train any era model. Accepted by Simon on
+# 5 December 2026. Not run in the cloud.
 # Run with: archaism --config config/confirmatory.toml --results results/confirm ...
 # Tang pilot configuration. Proposed 30 November 2026, accepted by Simon on
 # 2 December 2026 (see docs/pilot-texts.md for the reasoning and decisions).

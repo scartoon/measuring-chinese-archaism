@@ -71,7 +71,7 @@ Main result: full channel, k = 8, main (equal-size) models, as on 2 December. Th
 
 This is not a clean pre-registration for the pilot data, and it should not be presented as one. The 2 December results already included an exploratory table of exactly this lean, averaged by author and genre (pilot-results.md, "Exploratory: lean per character, by genre"), and the blind test used the same quantity. So the direction of criterion 2′ on the pilot data was largely foreseeable when these rules were written. What was **not** computed before this commit: the ruler (T, C, D), any piece-level AI, any median gap, any bootstrap interval, or anything at k = 12 or 6 on this scale. Whether 韓愈 and 柳宗元 clear the 0.30 margin was not known.
 
-The honest status is therefore: on the pilot data, the index is a fixed rule applied once, informed by an earlier look. The evidential weight sits with the **confirmatory run** below, which applies the identical code, unchanged, to retrained models, and (if Simon agrees) to two 古文 authors nobody has scored yet.
+The honest status is therefore: on the pilot data, the index is a fixed rule applied once, informed by an earlier look. The evidential weight sits with the **confirmatory run** below, which applies the identical code, unchanged, to retrained models, and to two 古文 authors nobody has scored yet.
 
 ## The confirmatory run (prepared 5 December 2026, to run on Simon's machine)
 
@@ -80,7 +80,7 @@ What changes from the pilot, all fixed now:
 1. **CBDB dating.** Texts get Tier A dates from CBDB, which this cloud environment cannot reach. This moves the masking cut-off for the Tang test texts from 618 to 780 (more Tang-era reuse masked) and lets more texts into the Mid-Tang training pool.
 2. **The extended variant table** (`config/variants.tsv` version 1, 5 December 2026), so edition spelling cannot fake a date signal.
 3. **Everything retrained and rescored from scratch** at k = 12, 8 and 6, main models plus no_liu and full, results written to `results/confirm/` so the pilot tables stay as they are.
-4. **Two fresh 古文 authors (proposed, awaiting Simon):** 李翱 (李文公集, KR4c0055, SBCK) and 皇甫湜 (皇甫持正集, KR4c0054, SBCK). Both are on the movement list fixed on 30 November, so they were never in any training set, and neither has been scored or read for this project. They are added as test texts in `config/confirmatory.toml` and are not scored in the cloud.
+4. **Two fresh 古文 authors (accepted by Simon, 5 December 2026):** 李翱 (李文公集, KR4c0055, SBCK) and 皇甫湜 (皇甫持正集, KR4c0054, SBCK). Both are on the movement list fixed on 30 November, so they were never in any training set, and neither has been scored or read for this project. They are added as test texts in `config/confirmatory.toml` and are not scored in the cloud.
 
 Criteria for the confirmatory run: 1, 1′, 2′, 3′ and 4′ exactly as above, plus
 
