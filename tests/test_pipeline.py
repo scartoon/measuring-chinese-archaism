@@ -335,3 +335,11 @@ def test_archaism_index_ruler_and_gap():
     assert {p["author"]: round(p["ai"], 3) for p in ps} == {"陸贄": 0.0, "權德輿": 0.0, "韓愈": 0.5, "柳宗元": 0.4}
     g = {x["author"]: x["gap"] for x in gaps(ps, n_boot=10)["rows"]}
     assert round(g["韓愈"], 3) == 0.5 and round(g["韓愈+柳宗元"], 3) == 0.45
+
+
+def test_variant_table_v1():
+    n = Normalizer(CONFIG)
+    assert n("䇿扵爲翺") == "策於為翱"          # edition glyphs merged
+    assert n("于於余餘云雲后後号號") == "于於余餘云雲后後号號"   # never merged (Simon, 2 Dec)
+    targets = set(n.variants.values())
+    assert not targets & set(n.variants)        # no chains: one lookup is enough
