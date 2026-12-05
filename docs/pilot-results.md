@@ -93,3 +93,37 @@ Model calls per pair. The score is the mean per-character surprisal under Mid-Ta
 | 24 | obscure | 記 | B | B | yes | -1.37 / +0.14 |
 | 25 | obscure | 碑誌 | B | A | **no** | -0.82 / -1.07 |
 | 26 | obscure | 表狀 | A | A | yes | -0.66 / -1.09 |
+
+## The archaism index on the pilot data (5 December 2026)
+
+Computed once, with the rules and criteria committed beforehand ([archaism-index.md](archaism-index.md), commit a52e6b1), from the 2 December result tables; no model was retrained and nothing was changed after seeing these numbers. Read the section of that file on what had already been seen: this is a fixed rule applied once, not a blind test. Tables: `results/*/index_*.tsv` and [`results/index_summary.json`](../results/index_summary.json).
+
+AI = 0 reads like the held-out Tang text (大唐新語), 1 like the held-out classical texts (孟子, 鹽鐵論). Gap = AI minus the same-genre median of 陸贄 and 權德輿; positive means older.
+
+| # | Criterion | Result (full channel, k = 8, main) |
+|---|---|---|
+| 1′ | Ruler works | **Pass.** D = 1.88 bits per character; the five held-out texts come out in exact date order (Spearman −1.00): 孟子 1.06, 鹽鐵論 0.94, 潛夫論 0.80, 顏氏家訓 0.33, 大唐新語 0 |
+| 2′ | Gap ≥ 0.30 and interval above 0, each archaizer | **Fail on the margin.** 韓愈 +0.27 [+0.20, +0.33], 柳宗元 +0.24 [+0.19, +0.29]. Both intervals are well clear of zero, but neither gap reaches 0.30 |
+| 3′ | Survives masking | **Pass.** Combined gap +0.25 at k = 12, +0.24 at k = 6 (it barely moves) |
+| 4′ | 韓愈's 書 and 序 above his 表狀 | **Pass.** +0.86 [+0.58, +1.05] |
+
+So, as the criteria were written, the pilot is **still not "encouraging"**: 2′ fails, this time narrowly and only on the size margin. Unlike 2 December, the measure itself works: it does not collapse, it orders the held-out texts perfectly, and it puts the two archaizers about a quarter of the way from Tang towards classical beyond their parallel-prose contemporaries, a gap that survives the strictest masking.
+
+**Where the gap comes from: mean AI by author and genre** (k = 8, full channel; thousands of characters in brackets; descriptive only, no criterion).
+
+| Author | 書 | 序 | 記 | 碑誌 | 表狀 |
+|---|---|---|---|---|---|
+| 韓愈 | +0.59 (20k) | +0.50 (12k) | +0.36 (2k) | +0.18 (40k) | −0.00 (15k) |
+| 柳宗元 | +0.53 (28k) | +0.49 (16k) | +0.32 (15k) | +0.23 (26k) | −0.12 (19k) |
+| 獨孤及 | +0.30 (1k) | +0.24 (11k) | +0.26 (3k) | +0.07 (23k) | −0.02 (9k) |
+| 陸贄 | +0.21 (9k) | | | +0.36 (2k) | +0.26 (60k) |
+| 權德輿 | +0.24 (6k) | +0.17 (24k) | +0.13 (6k) | −0.01 (60k) | −0.47 (26k) |
+| 李商隱 (四庫) | +0.02 (9k) | +0.13 (5k) | | | −0.10 (19k) |
+| 白居易 | +0.13 (17k) | −0.07 (4k) | −0.07 (9k) | −0.11 (9k) | −0.26 (18k) |
+| 元稹 | +0.23 (9k) | −0.04 (1k) | −0.09 (1k) | +0.15 (11k) | −0.13 (21k) |
+
+Three things stand out. First, in the letters and prefaces 韓愈 and 柳宗元 sit about halfway between Tang and classical, well above everyone else; their 碑誌 and 表狀 pull the pooled gap down, and their 表狀 read as Tang as their contemporaries'. Second, the precursor 獨孤及 sits between the archaizers and the rest in every genre, which is what literary history would predict. Third, the reference is not one thing: 陸贄 reads older than both archaizers overall (his own gap is +0.47), mostly through his 奏議, while 權德輿, who supplies four fifths of the reference pieces, reads Tang. The verdict on 2′ therefore depends heavily on which parallel-prose writers form the reference, the register risk the plan named. None of this changes the fixed verdict above.
+
+**Other channels and variants** (combined 韓愈+柳宗元 gap, k = 8): function-word channel +0.14 [+0.11, +0.22]; content channel +0.22 [+0.18, +0.27]; Mid-Tang without 劉禹錫 +0.23 [+0.19, +0.28]; full-size models +0.22 [+0.18, +0.27]. The gap is stable across all of them. On the function-word channel 陸贄 falls to +0.10, below both archaizers: his older sound is more in vocabulary than in grammar, theirs is in both.
+
+One 白居易 piece has no unmasked characters and no genre; it has no AI and is outside the shared genres, so it affects nothing.
