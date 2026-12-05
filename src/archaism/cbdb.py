@@ -32,6 +32,7 @@ import zipfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+CONFLICT_YEARS = 10
 LATEST_JSON = "https://raw.githubusercontent.com/cbdb-project/cbdb_sqlite/master/latest.json"
 
 
@@ -87,6 +88,7 @@ class Candidate:
     dy_end: int | None
     texts: list[str] = field(default_factory=list)
     score: float = 0.0
+    text_link: bool = False
 
 
 @dataclass
@@ -182,29 +184,45 @@ def name_variants(name: str, norm=None) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def _date_gap(c: Candidate, cat_birth: int | None, cat_death: int | None) -> int:
+    gaps = [abs(a - b) for a, b in ((c.birth, cat_birth), (c.death, cat_death))
+            if a is not None and b is not None]
+    return max(gaps, default=0)
+
+
 def link_person(db: CBDB, name: str, dyn_span: tuple[int, int] | None, catalog_dynasty: str,
                 title: str = "", cat_birth: int | None = None, cat_death: int | None = None,
                 norm=None) -> Link:
     cands = [c for c in db.candidates(name_variants(name, norm))
              if _overlaps(_cand_span(c), dyn_span)]
     link = Link(name=name, catalog_dynasty=catalog_dynasty, status="none")
-    if not cands:
-        return link
     for c in cands:
         c.texts = db.texts_of(c.personid)
         if title and any(len(set(title) & set(t)) >= 2 for t in c.texts):
             c.score += 2
+            c.text_link = True
         if cat_death is not None and c.death is not None and abs(c.death - cat_death) <= 2:
             c.score += 1
         if cat_birth is not None and c.birth is not None and abs(c.birth - cat_birth) <= 2:
             c.score += 1
         if c.birth is not None or c.death is not None:
             c.score += 0.1   # prefer people with dates when all else is equal
+    # No dates and no known dynasty: nothing ties this person to the catalog's
+    # dynasty, so keep them only if CBDB links them to the text.
+    if dyn_span is not None:
+        cands = [c for c in cands if _cand_span(c) is not None or c.text_link]
+    if not cands:
+        return link
     cands.sort(key=lambda c: c.score, reverse=True)
     best = cands[0]
     unique = len(cands) == 1 or cands[0].score - cands[1].score >= 1
     link.candidates = [{k: v for k, v in asdict(c).items() if k != "texts"} for c in cands[:5]]
-    if unique:
+    gap = _date_gap(best, cat_birth, cat_death)
+    if unique and gap > CONFLICT_YEARS and not best.text_link:
+        link.status = "ambiguous"
+        link.note = (f"catalog and CBDB life dates differ by {gap} years and no CBDB text "
+                     "link confirms the person")
+    elif unique:
         link.status = "matched"
         link.personid, link.birth, link.death = best.personid, best.birth, best.death
         link.index_year, link.fl_earliest, link.fl_latest = best.index_year, best.fl_earliest, best.fl_latest
