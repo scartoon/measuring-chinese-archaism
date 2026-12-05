@@ -374,8 +374,23 @@ def cmd_score(args):
             p(f"-> {out}")
 
 
+RESULTS_ROOT = Path("results")
+
+
 def _results_dir(k, variant):
-    return Path("results") / f"k{k}_{variant}"
+    return RESULTS_ROOT / f"k{k}_{variant}"
+
+
+def cmd_index(args):
+    """Archaism index (docs/archaism-index.md), computed from the result tables."""
+    from .index import run
+    from .pilot import load_config
+    cfg = load_config(Path(args.config))
+    summary = run(RESULTS_ROOT, cfg, log=p)
+    c = summary.get("criteria")
+    if c:
+        p(json.dumps(c, ensure_ascii=False, indent=1))
+    return 0
 
 
 def cmd_sanity(args):
@@ -458,6 +473,8 @@ def main(argv=None):
     ap.add_argument("--data", default=str(ROOT / "data"))
     ap.add_argument("--config", default=str(ROOT / "config" / "pilot.toml"))
     ap.add_argument("--manifest", default="manifests/kanripo_editions.tsv")
+    ap.add_argument("--results", default="results",
+                    help="folder for result tables (the confirmatory run uses results/confirm)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("fetch-meta", help="fetch KR-Catalog and KR-Gaiji")
@@ -534,12 +551,16 @@ def main(argv=None):
     s.add_argument("--force", action="store_true", help="run even if the sanity check has not passed")
     s.set_defaults(fn=cmd_results)
     sub.add_parser("blind", help="score the blind pairwise test").set_defaults(fn=cmd_blind)
+    sub.add_parser("index", help="archaism index from the result tables (docs/archaism-index.md)"
+                   ).set_defaults(fn=cmd_index)
     s = sub.add_parser("leak-check", help="8-character leak check (pilot rule 3)")
     s.add_argument("--k", type=int, nargs="*")
     s.add_argument("--write-exclusions", action="store_true")
     s.set_defaults(fn=cmd_leak_check)
 
     args = ap.parse_args(argv)
+    global RESULTS_ROOT
+    RESULTS_ROOT = Path(args.results)
     sys.exit(args.fn(args) or 0)
 
 

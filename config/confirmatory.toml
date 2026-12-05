@@ -1,0 +1,198 @@
+# Confirmatory-run configuration, fixed 5 December 2026 (docs/archaism-index.md,
+# docs/confirmatory-run.md). Identical to config/pilot.toml except for this
+# header and the two fresh test texts at the end (李翱, 皇甫湜), which are
+# movement members, so they never train any era model. They are proposed and
+# await Simon's decision; if he declines, delete the last two [[test.text]]
+# blocks and criterion 6' is simply not computed. Not run in the cloud.
+# Run with: archaism --config config/confirmatory.toml --results results/confirm ...
+# Tang pilot configuration. Proposed 30 November 2026, accepted by Simon on
+# 2 December 2026 (see docs/pilot-texts.md for the reasoning and decisions).
+# Once scoring starts (pilot-plan.md step 4) this file is frozen except to
+# record results; change it by commit, never silently.
+
+version = "1.0"
+
+[paths]
+data = "data"                       # git-ignored
+manifest = "manifests/kanripo_editions.tsv"
+
+[masking]
+k_values = [12, 8, 6]               # report everything at all three
+default_k = 8
+formulas = true                     # also mask 詩曰/書云/... plus k-1 following characters
+# Reference indexes are built at these cut-off years: a text is masked
+# against every text whose latest possible date is before the largest cut-off
+# not after its own earliest date. Finer cut-offs mask more precisely but
+# cost one index each.
+cutoffs = [-475, -400, -300, -206, -100, 25, 220, 420, 618, 700, 750, 780]
+
+[budget]
+# Equal training size for every era (pilot rule 4). 0 = use the smallest
+# era's available characters.
+chars_per_era = 0
+min_chars_per_era = 1_000_000       # warn below this
+seeds = [1, 2, 3]                   # several random subsamples per era
+# No single top-level Kanripo division (經, 史, 子, 集, 道藏, 佛藏) may supply
+# more than this share of an era's training characters, so a huge Buddhist
+# canon cannot swamp an era. Proposed here.
+max_share_per_division = 0.5
+
+[leak]
+k = 8                               # pilot rule 3: 8-character leak check
+# Mask, in training text, every 8-character string that also occurs in a test
+# or held-out text (proposed here). Without it the check fails on thousands of
+# shared official titles and formulae (同中書門下平章事, 建中元年正月五日制)
+# and on real reuse (孟子 quoting 論語). Masking only the overlap keeps the
+# test passages untouched and removes far less training text than dropping
+# whole pieces. Turn off to see the raw overlap.
+mask_in_training = true
+
+# ---------------------------------------------------------------------------
+# Era models. Each era trains on: every Tier A text whose whole date range
+# lies inside [lo, hi]; Tier B texts too if allow_tier_b (proposed here, so
+# that dynasty-dated non-archaizing material such as Eastern Han Buddhist
+# translations and dated 筆記 can anchor an era); plus `include`, minus
+# `exclude`, minus every test text, minus disputed texts.
+# rep_year is the representative year used for the weighted linguistic date;
+# it is not fixed in the report and is PROPOSED here.
+
+[[era]]
+# Warring States and Western Han merged into one classical era (Simon,
+# 2 December 2026: "one continuous classical period"). Composite texts whose
+# composition falls inside this window (莊子, 禮記, 戰國策 ...) are tier B in
+# config/date_overrides.tsv and so can train it. 詩經, 尚書 and 周易 begin
+# before the window and stay out.
+name = "classical"
+lo = -475
+hi = 8
+rep_year = -200
+allow_tier_b = true
+include = ["KR1h0004", "KR1e0001", "KR3a0002", "KR3c0005", "KR2e0001",   # 論語, 左傳, 荀子, 韓非子, 國語
+           "KR2a0001", "KR3a0005", "KR3j0010", "KR3a0007", "KR3a0008"]   # 史記, 新書, 淮南子, 說苑, 新序
+exclude = []
+heldout = ["KR1h0001", "KR3a0006"]  # 孟子 正文 and 鹽鐵論, sanity check (step 2)
+
+[[era]]
+name = "eastern_han_jin"
+lo = 25
+hi = 420
+rep_year = 200
+allow_tier_b = true
+include = ["KR2a0007", "KR3j0080", "KR2a0012", "KR3j0081", "KR6c0010", "KR6i0239", "KR6b0040", "KR6b0053"]  # 漢書, 論衡, 三國志, 風俗通義, 道行般若經, 安般守意經, 修行本起經, 中本起經
+exclude = []
+heldout = "KR3a0010"               # 潛夫論
+
+[[era]]
+name = "nanbeichao"
+lo = 420
+hi = 589
+rep_year = 500
+allow_tier_b = true
+include = ["KR3l0002", "KR2k0090", "KR3d0001", "KR2k0058", "KR6r0052"]  # 世說新語, 洛陽伽藍記, 齊民要術, 水經注, 高僧傳
+exclude = []
+heldout = "KR3j0014"               # 顏氏家訓
+
+[[era]]
+name = "mid_tang"
+lo = 750
+hi = 850
+rep_year = 800
+allow_tier_b = true
+exclude_movement = true             # leave-movement-out (pilot rule 7)
+include = ["KR2m0001", "KR2k0003", "KR3l0005", "KR3l0007", "KR3j0083", "KR4c0067", "KR4c0051"]  # 通典, 元和郡縣志, 次柳氏舊聞, 劉賓客嘉話錄, 封氏聞見記, 會昌一品集, 劉賓客文集
+exclude = []
+heldout = "KR3l0004"               # 大唐新語
+
+# The 古文 movement, fixed in advance from literary history (pilot rule 7).
+# PROPOSAL. Precursors, core, and followers. Their works never train the
+# Mid-Tang model.
+[movement]
+members = ["蕭穎士", "李華", "元結", "賈至", "獨孤及", "梁肅", "柳冕", "韓愈", "柳宗元",
+           "李翱", "皇甫湜", "李漢", "樊宗師", "沈亞之", "孫樵", "劉蛻", "歐陽詹", "李觀"]
+
+# ---------------------------------------------------------------------------
+# Test texts (pilot-plan.md step 3). All are held out of every era model.
+# juan: which juan files to use (blank = all). Appendices, 外集 and 補遺 are
+# skipped by default (see mandoku.DEFAULT_EXCLUDE_PARTS).
+# branch: force a witness when the default choice is wrong.
+
+[test]
+genres = ["書", "序", "記", "碑誌", "表狀"]   # shared genre groups
+chunk_chars = 300
+min_last_chunk = 150
+
+[[test.text]]
+kr_id = "KR4c0044"
+author = "韓愈"
+group = "guwen"
+juan = "1-40"
+note = "朱文公校昌黎先生文集, SBCK; 考異 notes stripped"
+
+[[test.text]]
+kr_id = "KR4c0049"
+author = "柳宗元"
+group = "guwen"
+note = "增廣註釋音辯唐柳先生集, SBCK; commentary stripped"
+
+[[test.text]]
+kr_id = "KR4c0034"
+author = "獨孤及"
+group = "guwen_precursor"
+note = "毘陵集, SBCK (compiled by 梁肅). 梁肅 has no separate collection in Kanripo"
+
+[[test.text]]
+kr_id = "KR4c0039"
+author = "陸贄"
+group = "pianwen"
+note = "唐陸宣公集 (翰苑集), SBCK"
+
+[[test.text]]
+kr_id = "KR4c0041"
+author = "權德輿"
+group = "pianwen"
+note = "權載之文集, SBCK"
+
+[[test.text]]
+kr_id = "KR4c0076"
+author = "李商隱"
+group = "pianwen_late"
+branch = "WYG"
+note = "李義山文集箋註; the SBCK branch is incomplete, so 四庫. Qing 箋註 stripped"
+
+[[test.text]]
+kr_id = "KR4c0069"
+author = "白居易"
+group = "plain"
+note = "白氏文集, SBCK"
+
+[[test.text]]
+kr_id = "KR4c0068"
+author = "元稹"
+group = "plain"
+note = "元氏長慶集, SBCK (catalog misspells the author 元禛)"
+
+[[test.text]]
+kr_id = "KR3l0006"
+author = "李肇"
+group = "biji"
+note = "唐國史補, 四庫 only"
+
+[[test.text]]
+kr_id = "KR3l0008"
+author = "趙璘"
+group = "biji"
+note = "因話錄, 四庫 only"
+
+# -- Confirmatory run only: fresh 古文 authors, never scored before (criterion 6')
+
+[[test.text]]
+kr_id = "KR4c0055"
+author = "李翱"
+group = "guwen_fresh"
+note = "李文公集, SBCK. Fresh test author for the confirmatory run"
+
+[[test.text]]
+kr_id = "KR4c0054"
+author = "皇甫湜"
+group = "guwen_fresh"
+note = "皇甫持正集, SBCK. Fresh test author for the confirmatory run"

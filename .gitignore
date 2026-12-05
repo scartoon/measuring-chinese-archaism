@@ -226,3 +226,7 @@ __marimo__/
 # such as ctext.org, restrict redistribution). Fetch them with the download
 # scripts and record sources/editions in the manifest instead.
 data/
+# Confirmatory run: these two tables carry CBDB-derived dates, and nothing
+# derived from CBDB is committed (docs/pipeline.md, "CBDB licence").
+results/confirm/**/sanity.tsv
+results/confirm/**/index_ruler.tsv

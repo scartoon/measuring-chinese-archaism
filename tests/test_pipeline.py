@@ -292,3 +292,31 @@ def test_spearman_and_binomial():
     from archaism.results import binom_tail, spearman
     assert abs(spearman([1, 2, 3, 4], [10, 20, 30, 40]) - 1) < 1e-12
     assert abs(binom_tail(18, 26) - 0.0378) < 0.0005
+
+
+# -- archaism index (docs/archaism-index.md) ----------------------------------
+
+def _chunk(kr, role, author, genre, mt, cl, n=300, pid=None):
+    return {"piece_id": pid or f"{kr}:{author}:{genre}", "kr_id": kr, "role": role, "author": author,
+            "title": "t", "genre_group": genre, "shared_genre": "True", "n_unmasked": str(n),
+            "bits_mid_tang": str(mt), "bits_classical": str(cl)}
+
+
+def test_archaism_index_ruler_and_gap():
+    from archaism.index import gaps, piece_ai, ruler, ruler_check
+    cfg = {"era": [{"heldout": ["C1", "C2"]}, {"heldout": "M"}, {"heldout": "T1"}]}
+    chunks = [_chunk("C1", "sanity", "", "", 10.0, 8.0),          # lean 2
+              _chunk("C2", "sanity", "", "", 9.0, 8.0, n=100),    # lean 1
+              _chunk("C2", "sanity", "", "", 11.0, 8.0, n=100),   # lean 3 -> text lean 2
+              _chunk("M", "sanity", "", "", 8.5, 8.0),            # lean 0.5
+              _chunk("T1", "sanity", "", "", 8.0, 9.0)]           # lean -1
+    r = ruler(chunks, cfg)
+    assert r["C"] == 2.0 and r["T"] == -1.0 and r["D"] == 3.0
+    rc = ruler_check(r, {"C1": -300, "C2": -80, "M": 200, "T1": 800})
+    assert rc["passed"]
+    for i, (a, lean) in enumerate([("陸贄", -1.0), ("權德輿", -1.0), ("韓愈", 0.5), ("柳宗元", 0.2)]):
+        chunks.append(_chunk("X", "target", a, "書", 9.0 + lean, 9.0, pid=f"p{i}"))
+    ps = piece_ai(chunks, r)
+    assert {p["author"]: round(p["ai"], 3) for p in ps} == {"陸贄": 0.0, "權德輿": 0.0, "韓愈": 0.5, "柳宗元": 0.4}
+    g = {x["author"]: x["gap"] for x in gaps(ps, n_boot=10)["rows"]}
+    assert round(g["韓愈"], 3) == 0.5 and round(g["韓愈+柳宗元"], 3) == 0.45
