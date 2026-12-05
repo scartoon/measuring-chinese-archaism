@@ -40,14 +40,9 @@ If `cmake` fails with an error about Boost's `system` component (recent Boost re
 
 `KENLM_BIN` must be set in the same terminal you run the script from.
 
-## 3. Choose the CBDB release
+## 3. CBDB release
 
-The licence matters here (see [pipeline.md](pipeline.md), "CBDB licence"): since 20 August 2026, CBDB data newer than the current standalone academic release is under stricter terms than CC BY-NC-SA. So use the standalone release itself, BJ 20260602, the one recorded in [data-sources.md](data-sources.md).
-
-- **Preferred:** download it by hand from the CBDB site's "Download CBDB Standalone Database" page (cbdb.hsites.harvard.edu). If it is a `.zip` holding a `.sqlite3`/`.db` file, put the zip in `data/cbdb/` and set `CBDB_URL` to any URL ending in the same file name, for example `export CBDB_URL=https://local/CBDB_20260602.zip` if the file is `data/cbdb/CBDB_20260602.zip`: the download is skipped when the file is already there. If it is a `.7z` or another format, unpack it, zip the `.sqlite3` file on its own (`zip CBDB_20260602.zip <file>.sqlite3`) and do the same.
-- **Fallback:** the nearest build on Hugging Face is from 6 June 2026 (listed on 5 December 2026 in the `history/cbdb_202606` folder of huggingface.co/datasets/cbdb/cbdb-sqlite). It is four days newer than the standalone release, so check the CBDB licensing page first: `export CBDB_URL=https://huggingface.co/datasets/cbdb/cbdb-sqlite/resolve/main/history/cbdb_202606/cbdb_20260606.zip`
-
-After the run, `data/cbdb/RELEASE.json` records what was used; send me the file name and its SHA-256 (`shasum -a 256 data/cbdb/*.zip`) and I will record them in data-sources.md.
+Already decided: the 30 May 2026 build, the last weekly build before the June standalone release, so nothing in it is newer than the CC BY-NC-SA data (pinned in [data-sources.md](data-sources.md) and [pipeline.md](pipeline.md) step 5 after your first CBDB run on 5 December). The script uses it by default and checks its SHA-256. If your checkout already has `data/cbdb/cbdb_20260530.zip` from that run, the download is skipped.
 
 ## 4. Run
 
@@ -57,7 +52,7 @@ caffeinate -i bash scripts/confirmatory_run.sh 2>&1 | tee confirm.log
 
 The script stops at the first failure. Every step can be rerun: just run the same command again after fixing the cause. The steps, in order: tests; Kanripo metadata, catalog and all 9,342 texts at their pinned commits; cleaning; CBDB download, author linking and dating; masking indexes; training and test sets; leak check (must pass); KenLM training at k = 12, 8 and 6 plus the no_liu and full variants; sanity check (must pass, or nothing else runs); scoring; the 2 December dates and gaps; the archaism index.
 
-Two places where it may stop and need a person:
+Two places where it may stop and need a person (the CBDB link review from your 5 December run, including the overrides for 元禛 and 托克托, is already in `config/person_overrides.tsv`):
 
 - **Ambiguous CBDB links.** `data/meta/dating_report.tsv` lists every text's date and flags. If a test or training author is flagged `ambiguous_cbdb`, add the right person to `config/person_overrides.tsv` and rerun. Send me the report if unsure.
 - **Sanity check fails.** Stop there and send me `results/confirm/k8_main/sanity.tsv`. The rules say nothing else runs until it passes.

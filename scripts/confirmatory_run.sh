@@ -2,7 +2,7 @@
 # Confirmatory run (docs/confirmatory-run.md). Run from the repository root
 # with the virtual environment active and KENLM_BIN set:
 #
-#   CBDB_URL=... bash scripts/confirmatory_run.sh 2>&1 | tee confirm.log
+#   caffeinate -i bash scripts/confirmatory_run.sh 2>&1 | tee confirm.log
 #
 # Every step is resumable: if one fails, fix the cause and run the script
 # again; finished downloads and up-to-date models are not redone.
@@ -11,7 +11,9 @@ set -euo pipefail
 CFG=config/confirmatory.toml
 OUT=results/confirm
 A="archaism --config $CFG --results $OUT"
-: "${CBDB_URL:?set CBDB_URL to the pinned CBDB release (see docs/confirmatory-run.md)}"
+# Pinned CBDB release (docs/data-sources.md): the 30 May 2026 build.
+CBDB_URL="${CBDB_URL:-https://huggingface.co/datasets/cbdb/cbdb-sqlite/resolve/main/history/cbdb_202605/cbdb_20260530.zip}"
+CBDB_SHA256="${CBDB_SHA256:-0bffe3bf07b373c277fab4c47bced23e71613f1abea19d6c9f6a76474f2b909e}"
 : "${KENLM_BIN:?set KENLM_BIN to kenlm/build/bin (see docs/pipeline.md, KenLM)}"
 WORKERS="${WORKERS:-4}"
 
